@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vercel/
+tsconfig.tsbuildinfo
+.env
+.env.local
+.env.*.local
+docs/reference-audit/
+*.log
+.DS_Store
+Thumbs.db

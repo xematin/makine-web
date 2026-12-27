@@ -1,0 +1,87 @@
+:root {
+  /* Exact Material Design 3 Tonal Palette extracted from zoodex.ir/entry.css */
+  --color-background: #ffffff;
+  --color-on-background: #1b1b21;
+  --color-black: #000000;
+  --color-white: #ffffff;
+
+  --color-surface: #fbfbff;
+  --color-surface-1: #f5f6fb;
+  --color-surface-2: #eff1f8;
+  --color-surface-3: #e9ebf5;
+  --color-surface-4: #e7e9f5;
+  --color-surface-5: #e3e6f3;
+  --color-surface-dim: #e3e6f3;
+  --color-surface-bright: #f8f8ff;
+
+  --color-on-surface: #1b1b21;
+  --color-on-surface-30: #46464f;
+  --color-outline: #767680;
+  --color-outline-80: #c7c5d0;
+
+  /* Primary (Action Indigo) */
+  --color-primary: #3a4ba8;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #dee0ff;
+  --color-on-primary-container: #00105b;
+  --color-primary-10: #00105b;
+  --color-primary-20: #0f2483;
+  --color-primary-30: #2c3d9a;
+  --color-primary-40: #3a4ba8;
+  --color-primary-50: #5f70ce;
+  --color-primary-60: #798aeb;
+  --color-primary-70: #96a5ff;
+  --color-primary-80: #bac3ff;
+  --color-primary-90: #dee0ff;
+  --color-primary-95: #eff2ff;
+  --color-primary-99: #fbfdff;
+
+  /* Secondary (Brand Gold / Plus) */
+  --color-secondary-container: #ffdea7;
+  --color-secondary-on-container: #271900;
+  --color-secondary-60: #bc8700;
+  --color-secondary-70: #dea000;
+  --color-secondary-80: #ffbb18;
+  --color-secondary-90: #ffdea7;
+  --color-secondary-95: #ffeed7;
+
+  /* Tertiary (Warm Promo) */
+  --color-tertiary-60: #e37100;
+  --color-tertiary-70: #ff8e35;
+  --color-tertiary-90: #ffdcc7;
+
+  /* Error & Discount (Crimson) */
+  --color-error: #ba1a20;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410003;
+  --color-error-40: #ba1a20;
+  --color-error-50: #dd3735;
+  --color-error-90: #ffdad6;
+  --color-error-95: #ffedeb;
+
+  /* Success & Info */
+  --color-success: #3b6939;
+  --color-success-container: #bcf0b4;
+  --color-success-on-container: #002204;
+  --color-status-open-bg: #d4ffdc;
+  --color-info: #2c638b;
+  --color-info-light: #e1f4fa;
+  --color-info-accent: #2596c9;
+
+  /* Neutral */
+  --color-neutral-10: #1b1b1f;
+  --color-neutral-20: #303034;
+  --color-neutral-30: #47464a;
+  --color-neutral-50: #78767a;
+  --color-neutral-70: #acaaaf;
+  --color-neutral-80: #c8c5ca;
+  --color-neutral-90: #e4e1e6;
+  --color-neutral-95: #f3f0f4;
+  --color-neutral-99: #f8f9fa;
+
+  /* Shell & Spacing */
+  --app-max-width: 720px;
+  --header-height: 64px;
+  --bottom-nav-height: 74px;
+}

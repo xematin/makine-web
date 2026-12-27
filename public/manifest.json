@@ -1,0 +1,18 @@
+{
+  "name": "اغذیه دهه ۶۰ مکینه | سفارش آنلاین",
+  "short_name": "اغذیه مکینه",
+  "start_url": "/?channel=android",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "fa-IR",
+  "background_color": "#FFFFFF",
+  "theme_color": "#7A0A0D",
+  "icons": [
+    {
+      "src": "/logos/makineh-badge-gold-light.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "description": "اپلیکیشن سفارش آنلاین اختصاصی اغذیه دهه ۶۰ مکینه با تخفیف ویژه کاربران اپلیکیشن و پیگیری زنده مراحل پخت و ارسال"
+}

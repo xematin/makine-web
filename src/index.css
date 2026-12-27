@@ -1,0 +1,312 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+/* Uploaded IRANSansX / IRANSansXFaNum Fonts (exact Zoodex typography!) */
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("/fonts/IRANSansXFaNum-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("/fonts/IRANSansXFaNum-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("/fonts/IRANSansX-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("/fonts/IRANSansX-DemiBold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("/fonts/IRANSansXFaNum-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("/fonts/IRANSansX-ExtraBold.woff") format("woff");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSansXFaNum";
+  src: url("/fonts/IRANSansXFaNum-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Uploaded KalamehWeb(FaNum) Display Font */
+@font-face {
+  font-family: "KalamehWebFaNum";
+  src: url("/fonts/KalamehWebFaNum-Light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KalamehWebFaNum";
+  src: url("/fonts/KalamehWebFaNum-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KalamehWebFaNum";
+  src: url("/fonts/KalamehWebFaNum-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KalamehWebFaNum";
+  src: url("/fonts/KalamehWebFaNum-SemiBold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KalamehWebFaNum";
+  src: url("/fonts/KalamehWebFaNum-Bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KalamehWebFaNum";
+  src: url("/fonts/KalamehWebFaNum-Black.woff") format("woff");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+    font-family: "IRANSansXFaNum", Tahoma, system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    color: var(--color-on-background);
+    background-color: #f3f4f6;
+    font-family: "IRANSansXFaNum", Tahoma, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: "KalamehWebFaNum", "IRANSansXFaNum", sans-serif;
+}
+
+/* Exact Zoodex Shell & Shadows */
+.max-w-app {
+  max-width: 720px;
+}
+
+.sh-t {
+  box-shadow: -1px 0 5px #0000001a, 1px 0 10px #0000000d;
+}
+
+.sh-b {
+  box-shadow: 0 0 8px #00000029;
+}
+
+/* Exact Zoodex CSS Filter Classes extracted from entry.VDMf9FyV.css */
+.to-primary-filter {
+  filter: brightness(0) saturate(100%) invert(28%) sepia(11%) saturate(5875%) hue-rotate(203deg) brightness(99%) contrast(94%);
+}
+
+.to-tint-filter {
+  filter: brightness(0) saturate(100%) invert(30%) sepia(7%) saturate(5948%) hue-rotate(195deg) brightness(96%) contrast(65%);
+}
+
+.to-error-filter {
+  filter: brightness(0) saturate(100%) invert(14%) sepia(91%) saturate(3677%) hue-rotate(348deg) brightness(87%) contrast(94%);
+}
+
+.to-on-primary-filter {
+  filter: brightness(0) saturate(100%) invert(10%) sepia(57%) saturate(6255%) hue-rotate(225deg) brightness(65%) contrast(114%);
+}
+
+.to-secondary-60-filter {
+  filter: brightness(0) saturate(100%) invert(46%) sepia(54%) saturate(1645%) hue-rotate(22deg) brightness(97%) contrast(101%);
+}
+
+.to-white-filter {
+  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(7497%) hue-rotate(152deg) brightness(111%) contrast(100%);
+}
+
+.to-black-filter {
+  filter: brightness(0) saturate(100%);
+}
+
+.to-on-outline-filter {
+  filter: brightness(0) saturate(100%) invert(75%) sepia(8%) saturate(200%) hue-rotate(212deg) brightness(91%) contrast(89%);
+}
+
+.to-color-neutral-40 {
+  filter: brightness(0) saturate(100%) invert(36%) sepia(8%) saturate(347%) hue-rotate(223deg) brightness(94%) contrast(88%);
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.campaign-title-stroke {
+  -webkit-text-stroke: 2px #ffffff;
+  paint-order: stroke fill;
+}
+
+.plus-ribbon-gradient {
+  background: linear-gradient(90deg, #7a0a0d 0%, #a1171e 50%, #c93b42 100%);
+}
+
+.vip-crimson-card {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 68%),
+    linear-gradient(135deg, #9e141a 0%, #7a0a0d 52%, #590507 100%);
+}
+
+.android-ribbon-gradient {
+  background: linear-gradient(90deg, #10b981 0%, #059669 55%, #047857 100%);
+}
+
+.food-party-gradient {
+  background: linear-gradient(180deg, #ffe7f8 0%, #ffffff 100%);
+}
+
+.golden-off-gradient {
+  background: linear-gradient(180deg, #ffe2b9 0%, #ffffff 100%);
+}
+
+.winter-explore-hero {
+  background: radial-gradient(circle at 50% 25%, #f0f6ff 0%, #ddeaff 48%, #edf2ff 78%, #ffffff 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.winter-explore-hero::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 42%,
+    rgba(255, 255, 255, 0.48) 0deg 10deg,
+    rgba(255, 255, 255, 0) 10deg 22deg
+  );
+  pointer-events: none;
+}
+
+.odometer-digit-track {
+  transition: transform 0.5s ease-in-out;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalBounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.25s ease-out both;
+}
+
+.animate-modal-in {
+  animation: modalBounceIn 0.28s ease-out both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out both;
+}
+
+.is-ltr {
+  direction: ltr !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-modal-in,
+  .animate-fade-in,
+  .odometer-digit-track {
+    animation: none !important;
+    transition: none !important;
+  }
+}
