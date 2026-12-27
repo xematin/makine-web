@@ -112,6 +112,11 @@
     direction: rtl;
     font-family: "IRANSansXFaNum", Tahoma, system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
@@ -120,6 +125,7 @@
     background-color: #f3f4f6;
     font-family: "IRANSansXFaNum", Tahoma, system-ui, -apple-system, sans-serif;
     font-variant-numeric: tabular-nums;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   button,
@@ -248,6 +254,69 @@
   pointer-events: none;
 }
 
+/* ===================== BESPOKE MAKINEH MATTE TACTILE SURFACES ===================== */
+/* Crafted warm stone / frosted matte surfaces (non-generic, high-tactility POS feel) */
+.matte-tile-pending {
+  background: linear-gradient(155deg, #f6ecec 0%, #efe2e3 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(90, 20, 24, 0.06);
+  border: 1px solid rgba(122, 10, 13, 0.14);
+  border-right: 4px solid #8e151a;
+}
+
+.matte-tile-kitchen {
+  background: linear-gradient(155deg, #f7f1e7 0%, #f0e6d8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(145, 86, 15, 0.06);
+  border: 1px solid rgba(184, 107, 20, 0.16);
+  border-right: 4px solid #c26d14;
+}
+
+.matte-tile-courier {
+  background: linear-gradient(155deg, #edf0f8 0%, #e3e7f4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(32, 46, 118, 0.06);
+  border: 1px solid rgba(58, 75, 168, 0.16);
+  border-right: 4px solid #3a4ba8;
+}
+
+.matte-tile-done {
+  background: linear-gradient(155deg, #ebf4ee 0%, #e0ede5 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(21, 98, 56, 0.06);
+  border: 1px solid rgba(30, 111, 67, 0.16);
+  border-right: 4px solid #1e6f43;
+}
+
+.matte-widget-surface {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg, #f2f3f8 0%, #e9ebf3 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(15, 23, 52, 0.05);
+  border: 1px solid rgba(27, 27, 33, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.matte-widget-surface-warm {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 252, 245, 0.72) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg, #f5f1ec 0%, #ede7df 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(92, 42, 34, 0.05);
+  border: 1px solid rgba(122, 10, 13, 0.09);
+  backdrop-filter: blur(8px);
+}
+
+.matte-widget-surface-slate {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg, #eef1f7 0%, #e4e8f2 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(24, 38, 96, 0.05);
+  border: 1px solid rgba(58, 75, 168, 0.11);
+  backdrop-filter: blur(8px);
+}
+
+.matte-recessed {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(27, 27, 33, 0.06);
+  backdrop-filter: blur(4px);
+}
+
 .odometer-digit-track {
   transition: transform 0.5s ease-in-out;
 }
@@ -309,4 +378,328 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ===================== COMPREHENSIVE MAKINEH DARK MODE THEME ===================== */
+html.dark {
+  --color-background: #13151b;
+  --color-on-background: #f2f4f8;
+  --color-surface: #181b23;
+  --color-surface-1: #1e212c;
+  --color-surface-2: #242836;
+  --color-on-surface: #f2f4f8;
+  --color-on-surface-30: #c2c7d6;
+  --color-outline: #8d94aa;
+  --color-primary: #7d92ff;
+  --color-primary-container: #242c4c;
+  --color-on-primary-container: #d8e0ff;
+}
+
+html.dark body {
+  background-color: #0b0c10 !important;
+  color: #f2f4f8 !important;
+}
+
+/* Page shell & outer backdrop */
+html.dark .bg-\[\#F3F4F6\] {
+  background-color: #0b0c10 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-\[\#FAFBFD\],
+html.dark .bg-\[\#FBFBFF\] {
+  background-color: #15171f !important;
+}
+
+/* Preserve crisp white pills/buttons INSIDE Crimson VIP card */
+html.dark .vip-crimson-card .bg-white {
+  background-color: #ffffff !important;
+  color: #7a0a0d !important;
+}
+
+html.dark .vip-crimson-card .bg-\[\#FAF3D3\] {
+  background-color: #faf3d3 !important;
+  color: #7a0a0d !important;
+}
+
+html.dark .vip-crimson-card .text-\[\#7A0A0D\] {
+  color: #7a0a0d !important;
+}
+
+/* Secondary & elevated dark surfaces */
+html.dark .bg-\[\#F8F9FA\],
+html.dark .bg-\[\#F5F6FB\],
+html.dark .bg-\[\#F5F7FF\],
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: #1e212c !important;
+}
+
+html.dark .bg-\[\#EFF1F8\],
+html.dark .bg-\[\#EFF2FF\],
+html.dark .bg-\[\#DEE0FF\],
+html.dark .bg-\[\#E3E6F3\] {
+  background-color: #252b3d !important;
+}
+
+html.dark .hover\:bg-\[\#F5F6FB\]:hover,
+html.dark .hover\:bg-\[\#EFF1F8\]:hover,
+html.dark .hover\:bg-\[\#EFF2FF\]:hover,
+html.dark .hover\:bg-\[\#DEE0FF\]:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: #2c3347 !important;
+}
+
+html.dark .focus-within\:bg-white:focus-within,
+html.dark .focus\:bg-white:focus {
+  background-color: #1a1e29 !important;
+}
+
+/* Semantic Status Tints in Dark Mode */
+html.dark .bg-\[\#D4FFDC\],
+html.dark .bg-\[\#ECFDF3\],
+html.dark .bg-\[\#F4FFF7\],
+html.dark .bg-\[\#F2FFF0\],
+html.dark .bg-emerald-50 {
+  background-color: #132b1e !important;
+}
+
+html.dark .bg-\[\#FFDAD6\],
+html.dark .bg-\[\#FFEDEB\],
+html.dark .bg-\[\#FFF5F5\],
+html.dark .bg-\[\#FFF7F6\] {
+  background-color: #32171b !important;
+}
+
+html.dark .bg-\[\#FFF4E5\],
+html.dark .bg-\[\#FFF4D1\],
+html.dark .bg-\[\#FFFBF2\] {
+  background-color: #2f2414 !important;
+}
+
+html.dark .bg-\[\#E1F4FA\] {
+  background-color: #142a38 !important;
+}
+
+html.dark .bg-\[\#F3E8FF\] {
+  background-color: #271d3a !important;
+}
+
+html.dark .bg-\[\#00105B\] {
+  background-color: #3a4ba8 !important;
+}
+
+/* Promo & Explore Hero Gradients in Dark Mode */
+html.dark .winter-explore-hero {
+  background: radial-gradient(circle at 50% 25%, #1d2642 0%, #151b2e 55%, #13151b 100%) !important;
+}
+
+html.dark .winter-explore-hero::before {
+  opacity: 0.16;
+}
+
+html.dark .food-party-gradient {
+  background: linear-gradient(180deg, #2d1828 0%, #15171f 100%) !important;
+}
+
+html.dark .golden-off-gradient {
+  background: linear-gradient(180deg, #2d2214 0%, #15171f 100%) !important;
+}
+
+html.dark .campaign-title-stroke {
+  -webkit-text-stroke: 2px #15171f;
+}
+
+/* Matte Tactile Dashboard Surfaces in Dark Mode */
+html.dark .matte-tile-pending {
+  background: linear-gradient(155deg, #28191c 0%, #1f1417 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 138, 142, 0.2);
+  border-right-color: #d9464d;
+}
+
+html.dark .matte-tile-kitchen {
+  background: linear-gradient(155deg, #282116 0%, #1f1a12 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.28);
+  border-color: rgba(251, 191, 36, 0.2);
+  border-right-color: #e6952e;
+}
+
+html.dark .matte-tile-courier {
+  background: linear-gradient(155deg, #1b2032 0%, #151927 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.28);
+  border-color: rgba(141, 160, 255, 0.22);
+  border-right-color: #7c90ff;
+}
+
+html.dark .matte-tile-done {
+  background: linear-gradient(155deg, #16261d 0%, #121e17 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px rgba(0, 0, 0, 0.28);
+  border-color: rgba(110, 231, 165, 0.2);
+  border-right-color: #34b870;
+}
+
+html.dark .matte-widget-surface,
+html.dark .matte-widget-surface-warm,
+html.dark .matte-widget-surface-slate {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, #1c1f2a 0%, #161821 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.3);
+  border-color: #2b3040;
+}
+
+html.dark .matte-recessed {
+  background: rgba(13, 15, 20, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Text Colors in Dark Mode */
+html.dark .text-\[\#1B1B21\],
+html.dark .text-\[\#1B1B1F\],
+html.dark .text-\[\#001D31\] {
+  color: #f2f4f8 !important;
+}
+
+html.dark .text-\[\#46464F\],
+html.dark .text-\[\#4D5156\],
+html.dark .text-\[\#47464A\] {
+  color: #c2c7d6 !important;
+}
+
+html.dark .text-\[\#767680\],
+html.dark .text-\[\#78767A\],
+html.dark .text-\[\#ACAAAF\] {
+  color: #9399ae !important;
+}
+
+html.dark .text-\[\#00105B\],
+html.dark .text-\[\#3A4BA8\],
+html.dark .text-\[\#515B92\],
+html.dark .text-\[\#1A0DAB\] {
+  color: #9db0ff !important;
+}
+
+html.dark .text-\[\#002204\],
+html.dark .text-\[\#067647\],
+html.dark .text-\[\#027A48\],
+html.dark .text-\[\#43A047\],
+html.dark .text-emerald-700 {
+  color: #7ce8a5 !important;
+}
+
+html.dark .text-\[\#BA1A20\],
+html.dark .text-\[\#7A0A0D\] {
+  color: #ff8e93 !important;
+}
+
+html.dark .text-\[\#E37100\],
+html.dark .text-\[\#B54708\],
+html.dark .text-\[\#8A5A00\],
+html.dark .text-\[\#5E4200\] {
+  color: #fbbf24 !important;
+}
+
+/* Keep solid action buttons crisp white text */
+html.dark .bg-\[\#3A4BA8\],
+html.dark .bg-\[\#00105B\],
+html.dark .bg-\[\#BA1A20\],
+html.dark .bg-\[\#7A0A0D\],
+html.dark .bg-\[\#43A047\],
+html.dark .bg-\[\#067647\] {
+  color: #ffffff !important;
+}
+
+/* Borders, Dividers & Rings */
+html.dark .border-\[\#E3E6F3\],
+html.dark .border-\[\#EAEDEF\],
+html.dark .border-\[\#EAECEF\],
+html.dark .border-\[\#F3F0F4\],
+html.dark .border-\[\#E7E7E7\],
+html.dark .border-\[\#DCE1F6\],
+html.dark .border-\[\#E8EBF5\],
+html.dark .border-\[\#C8C5CA\],
+html.dark .border-\[\#C7C5D0\],
+html.dark .divide-\[\#EAEDEF\] > :not(:last-child),
+html.dark .divide-\[\#F3F0F4\] > :not(:last-child) {
+  border-color: #292e3e !important;
+}
+
+html.dark .border-\[\#BAC3FF\] {
+  border-color: #3d4b82 !important;
+}
+
+html.dark .ring-\[\#E3E6F3\],
+html.dark .ring-\[\#E9EBF5\],
+html.dark .ring-\[\#DCE1F6\],
+html.dark .ring-\[\#DEE0FF\] {
+  --tw-ring-color: #2c3245 !important;
+}
+
+html.dark .bg-\[\#F3F0F4\].h-\[1\.5px\],
+html.dark .bg-\[\#EAEDEF\] {
+  background-color: #282d3d !important;
+}
+
+/* Shadows in Dark Mode */
+html.dark .sh-t {
+  box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark .sh-b {
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Inputs & Textareas in Dark Mode */
+html.dark input,
+html.dark textarea {
+  color: #f2f4f8;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #7c8399;
+}
+
+/* Recharts dark axis & grid harmonization */
+html.dark .recharts-cartesian-grid line {
+  stroke: #262b3a !important;
+}
+
+html.dark .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background-color: #1a1e2a !important;
+  border-color: #32394e !important;
+  color: #f2f4f8 !important;
+}
+
+/* Zoodex SVG Icons readability in Dark Mode */
+html.dark .to-primary-filter {
+  filter: brightness(0) saturate(100%) invert(71%) sepia(24%) saturate(2200%) hue-rotate(196deg) brightness(105%) contrast(98%) !important;
+}
+
+html.dark img[src*="/zoodex-assets/svg/menu.svg"],
+html.dark img[src*="/zoodex-assets/svg/share.svg"],
+html.dark img[src*="/zoodex-assets/svg/chevron-l.svg"],
+html.dark img[src*="/zoodex-assets/svg/chevron-r.svg"],
+html.dark img[src*="/zoodex-assets/svg/chevron-b.svg"],
+html.dark img[src*="/zoodex-assets/svg/close.svg"],
+html.dark img[src*="/zoodex-assets/svg/trash.svg"],
+html.dark img[src*="/zoodex-assets/svg/filters-outline.svg"],
+html.dark img[src*="/zoodex-assets/svg/leading.svg"],
+html.dark img[src*="/zoodex-assets/svg/more-menu.svg"],
+html.dark img[src*="/zoodex-assets/svg/collection.svg"],
+html.dark img[src*="/zoodex-assets/svg/location.svg"] {
+  filter: brightness(0) invert(0.88);
+}
+
+html.dark img.to-white-filter {
+  filter: brightness(0) invert(1) !important;
+}
+
+html.dark img.to-primary-filter {
+  filter: brightness(0) saturate(100%) invert(71%) sepia(24%) saturate(2200%) hue-rotate(196deg) brightness(105%) contrast(98%) !important;
+}
+
+html.dark img.to-error-filter {
+  filter: brightness(0) saturate(100%) invert(65%) sepia(54%) saturate(1800%) hue-rotate(316deg) brightness(102%) contrast(98%) !important;
 }

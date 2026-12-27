@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, X } from 'lucide-react';
+import { Bell, Moon, Sun, X } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
 import { toPersianDigits } from '../../utils/persian';
 import { ZoodexIcon } from '../ui/ZoodexIcon';
@@ -10,17 +10,16 @@ interface StorefrontHeaderProps {
 
 export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'vendor' }) => {
   const {
+    theme,
+    toggleTheme,
     settings,
     activeLogoFile,
     currentCustomer,
-    favorites,
-    toggleFavorite,
     setActiveTab,
     setAppMode,
     setShowAddressSheet,
     setShowSmsDrawer,
     setShowStoreInfo,
-    setShowLogoShowcase,
     unreadSmsCount,
     pushToast,
   } = useApp();
@@ -30,7 +29,6 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
   const selectedAddress =
     currentCustomer.addresses.find((a) => a.id === currentCustomer.selectedAddressId) ??
     currentCustomer.addresses[0];
-  const isStoreFav = favorites.includes('store');
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -43,12 +41,12 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
     });
   };
 
-  /* Clean Zoodex-style Right Slide-Out Navigation Drawer (fixes the confusing chevron-opens-SMS behavior!) */
+  /* Clean Zoodex-style Right Slide-Out Navigation Drawer */
   const renderMenuDrawer = () => {
     if (!drawerOpen) return null;
     return (
       <div
-        className="fixed inset-0 z-[70] flex justify-start bg-black/40 backdrop-blur-[2px] animate-fade-in"
+        className="fixed inset-0 z-[70] flex justify-start bg-black/45 backdrop-blur-[2px] animate-fade-in"
         onClick={() => setDrawerOpen(false)}
       >
         <div
@@ -112,12 +110,6 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
                 iconClass: 'h-5 w-5',
                 action: () => setAppMode('admin'),
               },
-              {
-                label: 'گالری ۶ مدل لوگوی SVG',
-                icon: 'prime-gift.svg',
-                iconClass: 'h-5 w-5',
-                action: () => setShowLogoShowcase(true),
-              },
             ].map((item) => (
               <button
                 key={item.label}
@@ -141,6 +133,25 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
                 )}
               </button>
             ))}
+
+            {/* Light / Dark Mode Switch inside Drawer too */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex w-full items-center justify-between py-3.5 text-right text-sm font-medium text-[#1B1B21] hover:text-[#3A4BA8]"
+            >
+              <div className="flex items-center gap-3">
+                {theme === 'dark' ? (
+                  <Sun className="h-5 w-5 text-[#FBBF24]" />
+                ) : (
+                  <Moon className="h-5 w-5 text-[#3A4BA8]" />
+                )}
+                <span>{theme === 'dark' ? 'تغییر به حالت روشن (Light)' : 'تغییر به حالت تاریک (Dark)'}</span>
+              </div>
+              <span className="rounded-xl bg-[#F5F6FB] px-2 py-0.5 text-[11px] font-bold text-[#3A4BA8]">
+                {theme === 'dark' ? 'دارک' : 'لایت'}
+              </span>
+            </button>
           </nav>
 
           <div className="border-t border-[#F3F0F4] pt-3 text-center text-xs text-[#767680]">
@@ -151,7 +162,7 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
     );
   };
 
-  /* Exact Zoodex /explore Header: Hamburger Menu right | Address pill center | Makineh Logo left */
+  /* Explore Header: Hamburger Menu right | Address pill center | Theme Toggle + Makineh Logo left */
   if (variant === 'explore') {
     return (
       <>
@@ -168,7 +179,7 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
           <button
             type="button"
             onClick={() => setShowAddressSheet(true)}
-            className={`flex max-w-[230px] items-center gap-1 rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+            className={`flex max-w-[220px] items-center gap-1 rounded-full px-3 py-1 text-sm font-medium transition-colors ${
               selectedAddress
                 ? 'bg-[#DEE0FF] text-[#515B92]'
                 : 'bg-[#FFDAD6] text-[#BA1A20]'
@@ -185,29 +196,45 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
             />
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowStoreInfo(true)}
-            aria-label="مشخصات اغذیه دهه ۶۰ مکینه"
-            className="flex h-10 w-10 items-center justify-center rounded-xl"
-          >
-            <img
-              src={activeLogoFile}
-              alt="اغذیه دهه ۶۰ مکینه"
-              className="h-9 w-9 object-contain"
-            />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
+              title={theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-[#46464F] transition-colors hover:bg-[#F5F6FB]"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-5 w-5 text-[#FBBF24]" />
+              ) : (
+                <Moon className="h-5 w-5 stroke-[1.9]" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowStoreInfo(true)}
+              aria-label="مشخصات اغذیه دهه ۶۰ مکینه"
+              className="flex h-9 w-9 items-center justify-center rounded-xl"
+            >
+              <img
+                src={activeLogoFile}
+                alt="اغذیه دهه ۶۰ مکینه"
+                className="h-8 w-8 object-contain"
+              />
+            </button>
+          </div>
         </header>
         {renderMenuDrawer()}
       </>
     );
   }
 
-  /* Single-Storefront Vendor Header: Hamburger Menu right | Address pill center | Bell + Share + Heart left */
+  /* Single-Storefront Vendor Header: Hamburger Menu right | Address pill center | Bell + Share + Light/Dark Toggle left */
   return (
     <>
-      <header className="sticky top-0 z-30 grid h-16 w-full grid-cols-[6rem_1fr_6.5rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4">
-        {/* Right: Clean Hamburger Menu Icon (opens Navigation Drawer, NOT SMS!) */}
+      <header className="sticky top-0 z-30 grid h-16 w-full grid-cols-[6rem_1fr_6.8rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4">
+        {/* Right: Clean Hamburger Menu Icon */}
         <div className="flex items-center justify-start">
           <button
             type="button"
@@ -242,7 +269,7 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
           </button>
         </div>
 
-        {/* Left: Dedicated Notification Bell + Share + Heart */}
+        {/* Left: Notification Bell + Share + Light/Dark Mode Toggle (replaces Heart button!) */}
         <div className="flex items-center justify-end gap-1">
           <button
             type="button"
@@ -269,14 +296,20 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
 
           <button
             type="button"
-            onClick={() => toggleFavorite('store')}
-            aria-label="علاقه‌مندی"
-            className="flex h-8 w-8 items-center justify-center rounded-xl hover:bg-[#F5F6FB]"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
+            title={theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
+            className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all ${
+              theme === 'dark'
+                ? 'bg-[#252B3D] text-[#FBBF24] hover:bg-[#2F3750]'
+                : 'text-[#46464F] hover:bg-[#F5F6FB]'
+            }`}
           >
-            <ZoodexIcon
-              name="heart-outline.svg"
-              className={`h-5 w-5 transition-all ${isStoreFav ? 'to-error-filter' : ''}`}
-            />
+            {theme === 'dark' ? (
+              <Sun className="h-[19px] w-[19px] stroke-[2]" />
+            ) : (
+              <Moon className="h-[19px] w-[19px] stroke-[1.9]" />
+            )}
           </button>
         </div>
       </header>

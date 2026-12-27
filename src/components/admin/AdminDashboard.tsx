@@ -11,8 +11,10 @@ import {
   CheckCircle2,
   ChefHat,
   Clock,
+  Moon,
   Radio,
   Settings,
+  Sun,
   TrendingUp,
 } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
@@ -56,6 +58,7 @@ const PAGE_TO_PATH: Record<AdminPage, string> = {
 function resolveAdminPageFromLocation(): AdminPage {
   try {
     const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (cleanPath.startsWith('/admin/settings')) return 'settings';
     if (PATH_TO_PAGE[cleanPath]) return PATH_TO_PAGE[cleanPath];
 
     const queryPage = new URLSearchParams(window.location.search).get('page') as AdminPage | null;
@@ -68,6 +71,8 @@ function resolveAdminPageFromLocation(): AdminPage {
 
 export const AdminDashboard: React.FC = () => {
   const {
+    theme,
+    toggleTheme,
     settings,
     activeLogoFile,
     updateSettings,
@@ -79,14 +84,15 @@ export const AdminDashboard: React.FC = () => {
     smsLogs,
     setAppMode,
     setChannel,
-    setShowLogoShowcase,
     resetDemoData,
   } = useApp();
 
   const [page, setPage] = useState<AdminPage>(() => resolveAdminPageFromLocation());
 
-  // Normalize legacy ?view=admin&page=... to clean /admin/... path on mount
+  // Normalize legacy ?view=admin&page=... to clean /admin/... path on mount (preserving /admin/settings/* sub-paths)
   useEffect(() => {
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (cleanPath.startsWith('/admin/settings')) return;
     const resolved = resolveAdminPageFromLocation();
     const targetPath = PAGE_TO_PATH[resolved];
     if (window.location.pathname !== targetPath || window.location.search.includes('view=admin')) {
@@ -198,7 +204,7 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F3F4F6] pb-24 md:pb-8">
-      {/* Centered White Zoodex Surface */}
+      {/* Centered White/Dark Zoodex Surface */}
       <div className="mx-auto min-h-screen max-w-[1140px] bg-white shadow-sm">
         {/* Clean Zoodex 64px Sticky Header */}
         <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b-[0.5px] border-[#EAECEF] bg-white/95 px-3 backdrop-blur-xs sm:px-5">
@@ -220,7 +226,7 @@ export const AdminDashboard: React.FC = () => {
                   <span className="hidden sm:inline">پنل مدیریت {settings.name}</span>
                 </div>
                 <p className="hidden text-[11px] text-[#767680] md:block">
-                  {PAGE_TO_PATH[page]} • مدیریت یکپارچه سفارش‌ها، منو، تخفیف‌ها و گزارش مالی
+                  مدیریت یکپارچه سفارش‌ها، منو، تخفیف‌ها و گزارش مالی
                 </p>
               </div>
             </button>
@@ -240,14 +246,20 @@ export const AdminDashboard: React.FC = () => {
             </button>
           </div>
 
-          {/* Left: Clean Actions */}
+          {/* Left: Clean Actions (Logo button removed; Theme toggle added cleanly) */}
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setShowLogoShowcase(true)}
-              className="hidden h-9 items-center rounded-2xl bg-[#F5F6FB] px-3 text-xs font-medium text-[#46464F] hover:bg-[#EFF1F8] lg:inline-flex"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'}
+              aria-label={theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}
+              className={`flex h-9 w-9 items-center justify-center rounded-2xl transition-colors ${
+                theme === 'dark'
+                  ? 'bg-[#252B3D] text-[#FBBF24] hover:bg-[#2F3750]'
+                  : 'bg-[#F5F6FB] text-[#46464F] hover:bg-[#EFF1F8]'
+              }`}
             >
-              لوگوها
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
             <button
@@ -285,7 +297,7 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </header>
 
-        {/* Top Sticky Navigation Bar (Same familiar Zoodex pill bar — navigates to real /admin/* URLs in the same page!) */}
+        {/* Top Sticky Navigation Bar (Clean in-page /admin/* routing) */}
         <div className="sticky top-[64px] z-20 hidden border-b border-[#E8EBF5] bg-white/95 backdrop-blur-xs md:block">
           <nav
             aria-label="بخش‌های پنل مدیریت"
@@ -417,32 +429,20 @@ export const AdminDashboard: React.FC = () => {
                 </div>
               </section>
 
-              {/* 2. Live 4-Stage Order & Courier Pipeline Strip (Clickable directly to /admin/orders) */}
-              <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {/* 2. Bespoke Matte Tactile 4-Stage Pipeline Strip (Non-generic warm stone/matte palette) */}
+              <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <button
                   type="button"
                   onClick={() => navigatePage('orders')}
-                  className={`flex items-center justify-between rounded-2xl border p-3.5 text-right transition-all hover:shadow-sm ${
-                    pendingCount > 0
-                      ? 'border-[#7A0A0D] bg-[#FFF5F5]'
-                      : 'border-[#E3E6F3] bg-white hover:border-[#3A4BA8]'
-                  }`}
+                  className="matte-tile-pending flex items-center justify-between rounded-2xl px-4 py-3.5 text-right transition-transform duration-150 hover:-translate-y-0.5"
                 >
                   <div>
-                    <div className="text-[11px] font-medium text-[#767680]">منتظر تأیید</div>
-                    <div
-                      className={`mt-1 text-lg font-extrabold ${
-                        pendingCount > 0 ? 'text-[#7A0A0D]' : 'text-[#1B1B21]'
-                      }`}
-                    >
+                    <div className="text-xs font-semibold text-[#7A0A0D]">منتظر تأیید</div>
+                    <div className="mt-1 text-2xl font-black text-[#590507] dark:text-[#FF8E93]">
                       {toPersianDigits(pendingCount)}
                     </div>
                   </div>
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                      pendingCount > 0 ? 'bg-[#FFDAD6] text-[#7A0A0D]' : 'bg-[#F5F6FB] text-[#767680]'
-                    }`}
-                  >
+                  <div className="matte-recessed flex h-11 w-11 items-center justify-center rounded-2xl text-[#8E151A] dark:text-[#FF8E93]">
                     <Clock className="h-5 w-5" />
                   </div>
                 </button>
@@ -450,15 +450,17 @@ export const AdminDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigatePage('orders')}
-                  className="flex items-center justify-between rounded-2xl border border-[#E3E6F3] bg-white p-3.5 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                  className="matte-tile-kitchen flex items-center justify-between rounded-2xl px-4 py-3.5 text-right transition-transform duration-150 hover:-translate-y-0.5"
                 >
                   <div>
-                    <div className="text-[11px] font-medium text-[#767680]">در حال پخت</div>
-                    <div className="mt-1 text-lg font-extrabold text-[#E37100]">
+                    <div className="text-xs font-semibold text-[#8A4D0D] dark:text-[#FBD38D]">
+                      در حال پخت
+                    </div>
+                    <div className="mt-1 text-2xl font-black text-[#A65A0A] dark:text-[#FBBF24]">
                       {toPersianDigits(kitchenOrders.length)}
                     </div>
                   </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF4E5] text-[#E37100]">
+                  <div className="matte-recessed flex h-11 w-11 items-center justify-center rounded-2xl text-[#C26D14] dark:text-[#FBBF24]">
                     <ChefHat className="h-5 w-5" />
                   </div>
                 </button>
@@ -466,15 +468,17 @@ export const AdminDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigatePage('orders')}
-                  className="flex items-center justify-between rounded-2xl border border-[#E3E6F3] bg-white p-3.5 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                  className="matte-tile-courier flex items-center justify-between rounded-2xl px-4 py-3.5 text-right transition-transform duration-150 hover:-translate-y-0.5"
                 >
                   <div>
-                    <div className="text-[11px] font-medium text-[#767680]">در مسیر پیک</div>
-                    <div className="mt-1 text-lg font-extrabold text-[#3A4BA8]">
+                    <div className="text-xs font-semibold text-[#2E3C8C] dark:text-[#9DB0FF]">
+                      در مسیر پیک
+                    </div>
+                    <div className="mt-1 text-2xl font-black text-[#1F2D75] dark:text-[#B9C7FF]">
                       {toPersianDigits(courierOrders.length)}
                     </div>
                   </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF2FF] text-[#3A4BA8]">
+                  <div className="matte-recessed flex h-11 w-11 items-center justify-center rounded-2xl text-[#3A4BA8] dark:text-[#9DB0FF]">
                     <Bike className="h-5 w-5" />
                   </div>
                 </button>
@@ -482,15 +486,17 @@ export const AdminDashboard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigatePage('orders')}
-                  className="flex items-center justify-between rounded-2xl border border-[#E3E6F3] bg-white p-3.5 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                  className="matte-tile-done flex items-center justify-between rounded-2xl px-4 py-3.5 text-right transition-transform duration-150 hover:-translate-y-0.5"
                 >
                   <div>
-                    <div className="text-[11px] font-medium text-[#767680]">تحویل‌شده</div>
-                    <div className="mt-1 text-lg font-extrabold text-[#067647]">
+                    <div className="text-xs font-semibold text-[#165734] dark:text-[#7CE8A5]">
+                      تحویل‌شده
+                    </div>
+                    <div className="mt-1 text-2xl font-black text-[#0F4D2C] dark:text-[#7CE8A5]">
                       {toPersianDigits(deliveredOrders.length)}
                     </div>
                   </div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF3] text-[#067647]">
+                  <div className="matte-recessed flex h-11 w-11 items-center justify-center rounded-2xl text-[#1E6F43] dark:text-[#7CE8A5]">
                     <CheckCircle2 className="h-5 w-5" />
                   </div>
                 </button>
@@ -498,12 +504,14 @@ export const AdminDashboard: React.FC = () => {
 
               {/* 3. Main Operational Grid: Latest Live Orders (7 cols) + Sales Trend Mini Chart (5 cols) */}
               <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                {/* Latest Orders Feed */}
+                {/* Latest Orders Feed (Upgraded larger, crystal-clear Order Number, Status Badge & Meta Row!) */}
                 <div className="rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-7">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <ZoodexIcon name="p-list.svg" className="to-primary-filter h-5 w-5" />
-                      <h2 className="text-sm font-extrabold text-[#1B1B21]">آخرین سفارش‌های زنده</h2>
+                      <h2 className="text-sm font-extrabold text-[#1B1B21] sm:text-[15px]">
+                        آخرین سفارش‌های زنده
+                      </h2>
                     </div>
                     <button
                       type="button"
@@ -519,28 +527,29 @@ export const AdminDashboard: React.FC = () => {
                     {orders.slice(0, 4).map((order) => (
                       <div
                         key={order.id}
-                        className="flex flex-col gap-2.5 py-3 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-3 py-3.5 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div
                           role="button"
                           tabIndex={0}
                           onClick={() => navigatePage('orders')}
                           onKeyDown={(e) => e.key === 'Enter' && navigatePage('orders')}
-                          className="min-w-0 flex-1 cursor-pointer"
+                          className="min-w-0 flex-1 cursor-pointer space-y-1.5"
                         >
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-extrabold text-[#1B1B21] sm:text-sm">
+                          {/* Enlarged Customer Name + Order Code + Status Pill */}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-extrabold text-[#1B1B21] sm:text-[15px]">
                               {order.customerName}
                             </span>
-                            <span className="rounded-md bg-[#F5F6FB] px-1.5 py-0.5 text-[10px] font-bold text-[#3A4BA8]">
+                            <span className="rounded-lg bg-[#EFF2FF] px-2.5 py-0.5 text-xs font-extrabold tracking-wide text-[#3A4BA8]">
                               {order.orderNumber}
                             </span>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              className={`rounded-xl px-3 py-1 text-xs font-bold ${
                                 order.status === 'pending'
                                   ? 'bg-[#FFDAD6] text-[#BA1A20]'
                                   : order.status === 'preparing' || order.status === 'confirmed'
-                                  ? 'bg-[#FFF4E5] text-[#E37100]'
+                                  ? 'bg-[#FFF4E5] text-[#B54708]'
                                   : order.status === 'delivering'
                                   ? 'bg-[#EFF2FF] text-[#3A4BA8]'
                                   : order.status === 'delivered'
@@ -561,19 +570,26 @@ export const AdminDashboard: React.FC = () => {
                                 : 'لغو'}
                             </span>
                           </div>
-                          <div className="mt-1 truncate text-[11px] text-[#767680]">
-                            {order.items.map((i) => `${toPersianDigits(i.quantity)}× ${i.name}`).join('، ')}
+
+                          <div className="truncate text-xs text-[#46464F]">
+                            {order.items
+                              .map((i) => `${toPersianDigits(i.quantity)}× ${i.name}`)
+                              .join('، ')}
                           </div>
-                          <div className="mt-1 flex items-center gap-2 text-[10px] text-[#767680]">
-                            <span>{formatTimePersian(order.createdAt)}</span>
-                            <span>•</span>
-                            <span>
+
+                          {/* Enlarged, High-Visibility Meta Row (Time • Delivery Mode • Prominent Price) */}
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs sm:text-[13px]">
+                            <span className="rounded-lg bg-[#F5F6FB] px-2 py-0.5 font-semibold text-[#46464F]">
+                              {formatTimePersian(order.createdAt)}
+                            </span>
+                            <span className="text-[#C7C5D0]">•</span>
+                            <span className="font-semibold text-[#46464F]">
                               {order.deliveryMode === 'pickup'
                                 ? 'تحویل حضوری'
                                 : order.address?.zone || 'پیک اختصاصی'}
                             </span>
-                            <span>•</span>
-                            <span className="font-bold text-[#1B1B21]">
+                            <span className="text-[#C7C5D0]">•</span>
+                            <span className="text-sm font-black text-[#1B1B21]">
                               {formatToman(order.finalTotal)}
                             </span>
                           </div>
@@ -589,7 +605,7 @@ export const AdminDashboard: React.FC = () => {
                                   prepMinutes: settings.defaultPrepMinutes,
                                 })
                               }
-                              className="h-9 rounded-xl bg-[#3A4BA8] px-3 text-[11px] font-bold text-white hover:bg-[#2C3D9A]"
+                              className="h-10 rounded-xl bg-[#3A4BA8] px-3.5 text-xs font-bold text-white hover:bg-[#2C3D9A]"
                             >
                               تأیید فوری ({toPersianDigits(settings.defaultPrepMinutes)} د)
                             </button>
@@ -597,7 +613,7 @@ export const AdminDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => updateOrderStatus(order.id, 'preparing')}
-                              className="h-9 rounded-xl bg-[#FFF4E5] px-3 text-[11px] font-bold text-[#B54708] hover:bg-[#FFE4C2]"
+                              className="h-10 rounded-xl bg-[#FFF4E5] px-3.5 text-xs font-bold text-[#B54708] hover:bg-[#FFE4C2]"
                             >
                               شروع پخت
                             </button>
@@ -605,7 +621,7 @@ export const AdminDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => updateOrderStatus(order.id, 'delivering')}
-                              className="h-9 rounded-xl bg-[#EFF2FF] px-3 text-[11px] font-bold text-[#3A4BA8] hover:bg-[#DEE0FF]"
+                              className="h-10 rounded-xl bg-[#EFF2FF] px-3.5 text-xs font-bold text-[#3A4BA8] hover:bg-[#DEE0FF]"
                             >
                               تحویل به پیک
                             </button>
@@ -613,7 +629,7 @@ export const AdminDashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => updateOrderStatus(order.id, 'delivered')}
-                              className="h-9 rounded-xl bg-[#D4FFDC] px-3 text-[11px] font-bold text-[#002204] hover:bg-[#BCF0B4]"
+                              className="h-10 rounded-xl bg-[#D4FFDC] px-3.5 text-xs font-bold text-[#002204] hover:bg-[#BCF0B4]"
                             >
                               ثبت تحویل
                             </button>
@@ -624,13 +640,13 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Live Sales & Profit Mini Analytics Widget (Entire card clicks straight to /admin/analytics) */}
+                {/* Live Sales & Profit Mini Analytics Widget */}
                 <div
                   role="button"
                   tabIndex={0}
                   onClick={() => navigatePage('analytics')}
                   onKeyDown={(e) => e.key === 'Enter' && navigatePage('analytics')}
-                  className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4 transition-all hover:border-[#3A4BA8] hover:shadow-sm lg:col-span-5"
+                  className="matte-widget-surface group flex cursor-pointer flex-col justify-between rounded-2xl p-4 transition-transform duration-150 hover:-translate-y-0.5 lg:col-span-5"
                 >
                   <div>
                     <div className="mb-2 flex items-center justify-between gap-2">
@@ -638,26 +654,37 @@ export const AdminDashboard: React.FC = () => {
                         <h2 className="text-sm font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
                           خلاصه گزارش فروش هفته
                         </h2>
-                        <p className="text-[11px] text-[#767680]">
-                          حاشیه سود امروز: <strong className="text-[#067647]">{toPersianDigits(todayStats.marginPct)}٪</strong>
+                        <p className="text-xs text-[#46464F]">
+                          حاشیه سود امروز:{' '}
+                          <strong className="text-[#067647]">
+                            {toPersianDigits(todayStats.marginPct)}٪
+                          </strong>
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#D4FFDC] px-2.5 py-0.5 text-[10px] font-bold text-[#002204]">
-                        <TrendingUp className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#D4FFDC] px-2.5 py-0.5 text-[11px] font-bold text-[#002204]">
+                        <TrendingUp className="h-3.5 w-3.5" />
                         +۲۲٪
                       </span>
                     </div>
 
-                    <div className="h-44 w-full" dir="ltr">
+                    <div className="matte-recessed mt-2 h-44 w-full rounded-2xl p-2" dir="ltr">
                       <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={miniSalesData} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+                        <AreaChart
+                          data={miniSalesData}
+                          margin={{ top: 8, right: 4, left: 4, bottom: 0 }}
+                        >
                           <defs>
                             <linearGradient id="hubSalesGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#3A4BA8" stopOpacity={0.32} />
+                              <stop offset="5%" stopColor="#3A4BA8" stopOpacity={0.35} />
                               <stop offset="95%" stopColor="#3A4BA8" stopOpacity={0.02} />
                             </linearGradient>
                           </defs>
-                          <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#767680' }} axisLine={false} tickLine={false} />
+                          <XAxis
+                            dataKey="day"
+                            tick={{ fontSize: 10, fill: '#767680' }}
+                            axisLine={false}
+                            tickLine={false}
+                          />
                           <Tooltip
                             formatter={(val: number, name: string) => [
                               `${toPersianDigits(val.toLocaleString('en-US'))} هزار تومان`,
@@ -668,14 +695,14 @@ export const AdminDashboard: React.FC = () => {
                             type="monotone"
                             dataKey="sales"
                             stroke="#3A4BA8"
-                            strokeWidth={2.2}
+                            strokeWidth={2.4}
                             fill="url(#hubSalesGrad)"
                           />
                           <Area
                             type="monotone"
                             dataKey="profit"
                             stroke="#7A0A0D"
-                            strokeWidth={2}
+                            strokeWidth={2.2}
                             fill="none"
                           />
                         </AreaChart>
@@ -683,63 +710,65 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between border-t border-[#F3F0F4] pt-2.5 text-xs">
-                    <span className="text-[#767680]">مشاهده تحلیل کامل، ساعات اوج و اکسل</span>
+                  <div className="mt-3 flex items-center justify-between pt-2 text-xs font-semibold text-[#46464F]">
+                    <span>مشاهده تحلیل کامل، ساعات اوج و خروجی اکسل</span>
                     <ZoodexIcon name="chevron-l.svg" className="to-primary-filter h-4 w-4" />
                   </div>
                 </div>
               </section>
 
-              {/* 4. Bottom Live Operational Snapshot Widgets (Pure Clickable Cards — ZERO redundant buttons!) */}
+              {/* 4. Bespoke Matte Tactile Bottom Operational Widgets */}
               <section className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-                {/* Courier & Delivery Status Widget */}
+                {/* Courier & Delivery Status Matte Slate Card */}
                 <button
                   type="button"
                   onClick={() => navigatePage('settings')}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                  className="matte-widget-surface-slate group flex flex-col justify-between rounded-2xl p-4 text-right transition-transform duration-150 hover:-translate-y-0.5"
                 >
                   <div className="w-full">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
+                      <span className="text-sm font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
                         وضعیت پیک و محدوده‌های ارسال
                       </span>
-                      <ZoodexIcon name="outline-motor.svg" className="to-primary-filter h-5 w-5" />
+                      <span className="matte-recessed flex h-9 w-9 items-center justify-center rounded-xl">
+                        <ZoodexIcon name="outline-motor.svg" className="to-primary-filter h-5 w-5" />
+                      </span>
                     </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                      <div className="rounded-xl bg-[#F5F6FB] p-2.5">
-                        <div className="text-[10px] text-[#767680]">ارسال با پیک</div>
-                        <div className="mt-0.5 font-extrabold text-[#1B1B21]">
+                    <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+                      <div className="matte-recessed rounded-xl p-3">
+                        <div className="text-[11px] font-medium text-[#767680]">ارسال با پیک</div>
+                        <div className="mt-1 text-sm font-black text-[#1B1B21]">
                           {toPersianDigits(todayStats.deliveryCount)} سفارش
                         </div>
                       </div>
-                      <div className="rounded-xl bg-[#F5F6FB] p-2.5">
-                        <div className="text-[10px] text-[#767680]">تحویل حضوری</div>
-                        <div className="mt-0.5 font-extrabold text-[#1B1B21]">
+                      <div className="matte-recessed rounded-xl p-3">
+                        <div className="text-[11px] font-medium text-[#767680]">تحویل حضوری</div>
+                        <div className="mt-1 text-sm font-black text-[#1B1B21]">
                           {toPersianDigits(todayStats.pickupCount)} سفارش
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-3 flex w-full items-center justify-between border-t border-[#F3F0F4] pt-2.5 text-[11px] text-[#767680]">
+                  <div className="mt-3.5 flex w-full items-center justify-between border-t border-black/[0.06] pt-2.5 text-xs font-medium text-[#46464F] dark:border-white/10">
                     <span>
                       {toPersianDigits(activeZonesCount)} محدوده فعال • رایگان بالای{' '}
                       {formatToman(settings.freeDeliveryThreshold, false)}
                     </span>
-                    <ZoodexIcon name="chevron-l.svg" className="h-3.5 w-3.5 opacity-55" />
+                    <ZoodexIcon name="chevron-l.svg" className="h-4 w-4 opacity-60" />
                   </div>
                 </button>
 
-                {/* Menu Stock & Active Discounts Widget */}
-                <div className="flex flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4">
+                {/* Menu Stock & Active Discounts Warm Makineh Matte Card */}
+                <div className="matte-widget-surface-warm flex flex-col justify-between rounded-2xl p-4">
                   <div className="space-y-2.5">
                     <button
                       type="button"
                       onClick={() => navigatePage('menu')}
-                      className="flex w-full items-center justify-between rounded-xl bg-[#F8F9FA] p-2.5 text-right transition-colors hover:bg-[#EFF2FF]"
+                      className="matte-recessed flex w-full items-center justify-between rounded-xl p-3 text-right transition-colors hover:bg-white"
                     >
                       <div>
-                        <div className="text-xs font-extrabold text-[#1B1B21]">وضعیت منو و موجودی</div>
-                        <div className="mt-0.5 text-[11px] text-[#767680]">
+                        <div className="text-sm font-extrabold text-[#1B1B21]">وضعیت منو و موجودی</div>
+                        <div className="mt-1 text-xs text-[#46464F]">
                           {toPersianDigits(availableProductsCount)} موجود در{' '}
                           {toPersianDigits(categories.length)} دسته
                           {unavailableProductsCount > 0 && (
@@ -755,13 +784,13 @@ export const AdminDashboard: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigatePage('discounts')}
-                      className="flex w-full items-center justify-between rounded-xl bg-[#FFF7F6] p-2.5 text-right transition-colors hover:bg-[#FFEDEB]"
+                      className="matte-recessed flex w-full items-center justify-between rounded-xl p-3 text-right transition-colors hover:bg-white"
                     >
                       <div>
-                        <div className="text-xs font-extrabold text-[#7A0A0D]">
+                        <div className="text-sm font-extrabold text-[#7A0A0D]">
                           قوانین تخفیف فعال ({toPersianDigits(activeDiscounts.length)})
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#7A0A0D]/80">
+                        <div className="mt-1 text-xs text-[#46464F]">
                           اپ اندروید ۳۰٪ • وب‌سایت ۱۰٪ • خرید اول و کوپن
                         </div>
                       </div>
@@ -770,19 +799,19 @@ export const AdminDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Melipayamak & Latest SMS Status Widget */}
+                {/* Melipayamak & Latest SMS Matte Surface Card */}
                 <button
                   type="button"
                   onClick={() => navigatePage('customers')}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                  className="matte-widget-surface group flex flex-col justify-between rounded-2xl p-4 text-right transition-transform duration-150 hover:-translate-y-0.5"
                 >
                   <div className="w-full">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
+                      <span className="text-sm font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
                         درگاه ملی پیامک و مشتریان
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           settings.melipayamak.enabled
                             ? 'bg-[#D4FFDC] text-[#002204]'
                             : 'bg-[#FFDAD6] text-[#BA1A20]'
@@ -792,24 +821,26 @@ export const AdminDashboard: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="mt-2.5 rounded-xl bg-[#F5F6FB] p-2.5 text-[11px]">
+                    <div className="matte-recessed mt-3 rounded-xl p-3 text-xs">
                       <div className="flex items-center justify-between font-bold text-[#00105B]">
-                        <span>اعتبار: {formatNumberFa(settings.melipayamak.creditRemaining)} پیامک</span>
-                        <span className="is-ltr text-[10px] text-[#767680]">
+                        <span>
+                          اعتبار: {formatNumberFa(settings.melipayamak.creditRemaining)} پیامک
+                        </span>
+                        <span className="is-ltr text-[11px] text-[#767680]">
                           {settings.melipayamak.senderNumber}
                         </span>
                       </div>
                       {latestSms && (
-                        <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-[#46464F]">
+                        <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#46464F]">
                           آخرین ارسال: {latestSms.message}
                         </p>
                       )}
                     </div>
                   </div>
 
-                  <div className="mt-3 flex w-full items-center justify-between border-t border-[#F3F0F4] pt-2.5 text-[11px] text-[#767680]">
+                  <div className="mt-3.5 flex w-full items-center justify-between border-t border-black/[0.06] pt-2.5 text-xs font-medium text-[#46464F] dark:border-white/10">
                     <span>تنظیمات پترن‌ها و ارسال پیامک گروهی</span>
-                    <ZoodexIcon name="chevron-l.svg" className="h-3.5 w-3.5 opacity-55" />
+                    <ZoodexIcon name="chevron-l.svg" className="h-4 w-4 opacity-60" />
                   </div>
                 </button>
               </section>

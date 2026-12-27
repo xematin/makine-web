@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   BellRing,
   CreditCard,
@@ -14,6 +14,25 @@ import { DeliveryZone } from '../../types';
 import { formatToman, toPersianDigits } from '../../utils/persian';
 import { CustomSelect } from '../ui/CustomSelect';
 import { FormattedNumberInput } from '../ui/FormattedNumberInput';
+import { ZoodexIcon } from '../ui/ZoodexIcon';
+
+type SettingsSection = null | 'store' | 'payment' | 'delivery' | 'printer';
+
+const PROVIDER_LABELS: Record<string, string> = {
+  zarinpal: 'زرین‌پال',
+  zibal: 'زیبال',
+  idpay: 'آیدی‌پی',
+  sep: 'سامان سپ',
+};
+
+function resolveSettingsSubSection(): SettingsSection {
+  const p = window.location.pathname.replace(/\/+$/, '');
+  if (p === '/admin/settings/store') return 'store';
+  if (p === '/admin/settings/payment') return 'payment';
+  if (p === '/admin/settings/delivery') return 'delivery';
+  if (p === '/admin/settings/printer') return 'printer';
+  return null;
+}
 
 export const StoreSettingsPage: React.FC = () => {
   const {
@@ -25,13 +44,37 @@ export const StoreSettingsPage: React.FC = () => {
     pushToast,
   } = useApp();
 
+  const [activeSection, setActiveSection] = useState<SettingsSection>(() =>
+    resolveSettingsSubSection()
+  );
+
   const [newZoneName, setNewZoneName] = useState('');
   const [newZoneKm, setNewZoneKm] = useState(5);
   const [newZoneFee, setNewZoneFee] = useState(60000);
   const [newZoneMin, setNewZoneMin] = useState(250000);
 
+  const openSection = useCallback((sec: SettingsSection) => {
+    setActiveSection(sec);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const target = sec ? `/admin/settings/${sec}` : '/admin/settings';
+      if (window.location.pathname !== target) {
+        window.history.pushState({ settingsSection: sec }, '', target);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPop = () => setActiveSection(resolveSettingsSubSection());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const pg = settings.paymentGateway;
   const pos = settings.posConfig;
+  const activeZonesCount = settings.deliveryZones.filter((z) => z.enabled).length;
 
   const updateZone = (id: string, patch: Partial<DeliveryZone>) => {
     updateSettings({
@@ -62,20 +105,176 @@ export const StoreSettingsPage: React.FC = () => {
     });
   };
 
+  const sectionsMeta: {
+    id: Exclude<SettingsSection, null>;
+    title: string;
+    subtitle: string;
+    statusText: string;
+    statusTone: 'green' | 'amber' | 'indigo';
+    surfaceClass: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: 'store',
+      title: 'مشخصات فروشگاه، ساعات کاری و لوگو',
+      subtitle: `${settings.name} • زمان پیش‌فرض آماده‌سازی ${toPersianDigits(
+        settings.defaultPrepMinutes
+      )} دقیقه`,
+      statusText: settings.isOpen ? 'فروشگاه باز است' : 'فروشگاه بسته است',
+      statusTone: settings.isOpen ? 'green' : 'amber',
+      surfaceClass: 'matte-widget-surface-warm',
+      icon: <Store className="h-5 w-5 text-[#7A0A0D] dark:text-[#FF8E93]" />,
+    },
+    {
+      id: 'payment',
+      title: 'تنظیمات درگاه پرداخت آنلاین',
+      subtitle: `درگاه فعال: ${PROVIDER_LABELS[pg.provider] ?? pg.provider} • آنلاین، کیف پول و پرداخت در محل`,
+      statusText: pg.sandboxMode ? 'حالت آزمایشی (Sandbox)' : 'درگاه عملیاتی (Live)',
+      statusTone: pg.sandboxMode ? 'amber' : 'green',
+      surfaceClass: 'matte-widget-surface-slate',
+      icon: <CreditCard className="h-5 w-5 text-[#3A4BA8] dark:text-[#9DB0FF]" />,
+    },
+    {
+      id: 'delivery',
+      title: 'محدوده‌های ارسال و تعرفه پیک',
+      subtitle: `${toPersianDigits(activeZonesCount)} محدوده فعال • ارسال رایگان بالای ${formatToman(
+        settings.freeDeliveryThreshold
+      )}`,
+      statusText: `${toPersianDigits(settings.deliveryZones.length)} منطقه ثبت‌شده`,
+      statusTone: 'indigo',
+      surfaceClass: 'matte-widget-surface',
+      icon: <MapPin className="h-5 w-5 text-[#1E6F43] dark:text-[#7CE8A5]" />,
+    },
+    {
+      id: 'printer',
+      title: 'پرینتر حرارتی و زنگ هشدار صندوق',
+      subtitle: `عرض رول کاغذ: ${pos.paperWidth} • ${
+        pos.autoPrintOnConfirm ? 'چاپ خودکار فعال' : 'چاپ دستی'
+      }`,
+      statusText: pos.soundAlertEnabled ? 'زنگ هشدار فعال' : 'زنگ هشدار خاموش',
+      statusTone: pos.soundAlertEnabled ? 'green' : 'amber',
+      surfaceClass: 'matte-widget-surface-slate',
+      icon: <Printer className="h-5 w-5 text-[#3A4BA8] dark:text-[#9DB0FF]" />,
+    },
+  ];
+
+  /* ===================== LEVEL 1: CLEAN SETTINGS DIRECTORY (/admin/settings) ===================== */
+  if (!activeSection) {
+    return (
+      <div className="mx-auto max-w-[820px] space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-base font-extrabold text-[#1B1B21] sm:text-lg">
+            تنظیمات فروشگاه و عملیات
+          </h2>
+          <p className="text-xs text-[#767680]">
+            بخش مورد نظر خود را انتخاب کنید تا فقط تنظیمات همان زیرشاخه به‌صورت خلوت و متمرکز باز
+            شود.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {sectionsMeta.map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => openSection(sec.id)}
+              className={`${sec.surfaceClass} group flex flex-col justify-between rounded-2xl p-4 text-right transition-transform duration-150 hover:-translate-y-0.5`}
+            >
+              <div className="w-full space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="matte-recessed flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
+                    {sec.icon}
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      sec.statusTone === 'green'
+                        ? 'bg-[#D4FFDC] text-[#002204]'
+                        : sec.statusTone === 'amber'
+                        ? 'bg-[#FFF4D1] text-[#8A5A00]'
+                        : 'bg-[#EFF2FF] text-[#3A4BA8]'
+                    }`}
+                  >
+                    {sec.statusText}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
+                    {sec.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#46464F]">{sec.subtitle}</p>
+                </div>
+              </div>
+
+              <div className="mt-4 flex w-full items-center justify-between border-t border-black/[0.06] pt-2.5 text-xs font-semibold text-[#3A4BA8] dark:border-white/10">
+                <span>باز کردن تنظیمات این بخش</span>
+                <ZoodexIcon name="chevron-l.svg" className="to-primary-filter h-4 w-4" />
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  /* ===================== LEVEL 2: FOCUSED SUB-SECTION PAGE (/admin/settings/*) ===================== */
+  const currentMeta = sectionsMeta.find((s) => s.id === activeSection)!;
+
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* 1. Store Identity, Hours & Logo */}
-        <section className="space-y-3.5 rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-2.5">
-            <div className="flex items-center gap-2">
-              <Store className="h-4 w-4 text-[#3A4BA8]" />
-              <h2 className="text-sm font-bold text-[#1B1B21]">مشخصات فروشگاه و ساعات کاری</h2>
-            </div>
+    <div className="mx-auto max-w-[780px] space-y-4">
+      {/* Sub-page Back Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F5F6FB] px-3.5 py-2.5">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => openSection(null)}
+            className="inline-flex h-9 items-center gap-1 rounded-xl bg-white px-3 text-xs font-bold text-[#00105B] shadow-2xs hover:bg-[#EFF2FF]"
+          >
+            <ZoodexIcon name="chevron-r.svg" className="h-4 w-4" />
+            <span>بازگشت به تنظیمات</span>
+          </button>
+          <h2 className="text-sm font-extrabold text-[#1B1B21] sm:text-base">
+            {currentMeta.title}
+          </h2>
+        </div>
+
+        {/* Quick Sub-section Switch Pills on Desktop */}
+        <div className="hidden items-center gap-1 sm:flex">
+          {sectionsMeta.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => openSection(s.id)}
+              title={s.title}
+              className={`flex h-8 w-8 items-center justify-center rounded-xl transition-colors ${
+                s.id === activeSection
+                  ? 'bg-[#00105B] text-white'
+                  : 'bg-white text-[#767680] hover:bg-[#EFF2FF]'
+              }`}
+            >
+              {s.id === 'store' ? (
+                <Store className="h-4 w-4" />
+              ) : s.id === 'payment' ? (
+                <CreditCard className="h-4 w-4" />
+              ) : s.id === 'delivery' ? (
+                <MapPin className="h-4 w-4" />
+              ) : (
+                <Printer className="h-4 w-4" />
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 1. STORE PROFILE SUB-SECTION */}
+      {activeSection === 'store' && (
+        <section className="space-y-4 rounded-2xl border border-[#E3E6F3] bg-white p-4 sm:p-5">
+          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-3">
+            <div className="text-xs font-semibold text-[#767680]">وضعیت پذیرش سفارش فروشگاه</div>
             <button
               type="button"
               onClick={() => updateSettings({ isOpen: !settings.isOpen })}
-              className={`rounded-xl px-3 py-1 text-xs font-bold ${
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-bold ${
                 settings.isOpen ? 'bg-[#D4FFDC] text-[#002204]' : 'bg-[#FFDAD6] text-[#BA1A20]'
               }`}
             >
@@ -92,7 +291,9 @@ export const StoreSettingsPage: React.FC = () => {
               />
               <div>
                 <div className="text-xs font-bold text-[#1B1B21]">لوگوی فعال برند</div>
-                <div className="text-[11px] text-[#767680]">۶ مدل وکتور SVG لایت و دارک</div>
+                <div className="text-[11px] text-[#767680]">
+                  هماهنگ خودکار با لایت‌مد و دارک‌مد (۶ مدل SVG)
+                </div>
               </div>
             </div>
             <button
@@ -100,11 +301,11 @@ export const StoreSettingsPage: React.FC = () => {
               onClick={() => setShowLogoShowcase(true)}
               className="h-9 rounded-xl bg-white px-3 text-xs font-bold text-[#7A0A0D] ring-1 ring-[#E3E6F3] hover:bg-[#FFF5F5]"
             >
-              تغییر لوگو
+              انتخاب لوگو
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-[#1B1B21]">نام فروشگاه</label>
               <input
@@ -145,7 +346,7 @@ export const StoreSettingsPage: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-[#1B1B21]">
                 زمان پیش‌فرض آماده‌سازی
@@ -171,17 +372,26 @@ export const StoreSettingsPage: React.FC = () => {
               />
             </div>
           </div>
-        </section>
 
-        {/* 2. Online Payment Gateway Settings */}
-        <section className="space-y-3.5 rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-2.5">
-            <div className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-[#3A4BA8]" />
-              <h2 className="text-sm font-bold text-[#1B1B21]">تنظیمات درگاه پرداخت آنلاین</h2>
-            </div>
+          <button
+            type="button"
+            onClick={() =>
+              pushToast({ title: 'مشخصات فروشگاه و ساعات کاری ذخیره شد', variant: 'success' })
+            }
+            className="h-11 w-full rounded-2xl bg-[#3A4BA8] text-xs font-bold text-white hover:bg-[#2C3D9A]"
+          >
+            ذخیره مشخصات فروشگاه
+          </button>
+        </section>
+      )}
+
+      {/* 2. PAYMENT GATEWAY SUB-SECTION */}
+      {activeSection === 'payment' && (
+        <section className="space-y-4 rounded-2xl border border-[#E3E6F3] bg-white p-4 sm:p-5">
+          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-3">
+            <span className="text-xs font-semibold text-[#767680]">وضعیت درگاه بانکی</span>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+              className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                 pg.sandboxMode ? 'bg-[#FFF4D1] text-[#8A5A00]' : 'bg-[#D4FFDC] text-[#002204]'
               }`}
             >
@@ -194,9 +404,7 @@ export const StoreSettingsPage: React.FC = () => {
             <CustomSelect
               ariaLabel="انتخاب درگاه پرداخت"
               value={pg.provider}
-              onChange={(v) =>
-                updateSettings({ paymentGateway: { ...pg, provider: v } })
-              }
+              onChange={(v) => updateSettings({ paymentGateway: { ...pg, provider: v } })}
               options={[
                 { value: 'zarinpal', label: 'زرین‌پال (Zarinpal)', badge: 'پیشنهادی' },
                 { value: 'zibal', label: 'زیبال (Zibal)', description: 'تسویه سریع و کارمزد پایین' },
@@ -220,7 +428,7 @@ export const StoreSettingsPage: React.FC = () => {
             />
           </div>
 
-          <div className="space-y-2 rounded-2xl bg-[#F5F6FB] p-3">
+          <div className="space-y-2.5 rounded-2xl bg-[#F5F6FB] p-3.5">
             {(
               [
                 {
@@ -269,25 +477,27 @@ export const StoreSettingsPage: React.FC = () => {
               </div>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              pushToast({ title: 'تنظیمات درگاه پرداخت آنلاین ذخیره شد', variant: 'success' })
+            }
+            className="h-11 w-full rounded-2xl bg-[#3A4BA8] text-xs font-bold text-white hover:bg-[#2C3D9A]"
+          >
+            ذخیره تنظیمات درگاه پرداخت
+          </button>
         </section>
+      )}
 
-        {/* 3. Delivery Zones & Pricing */}
-        <section className="space-y-3.5 rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-2.5">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-[#3A4BA8]" />
-              <h2 className="text-sm font-bold text-[#1B1B21]">محدوده‌های ارسال و تعرفه پیک</h2>
-            </div>
-            <span className="text-[11px] text-[#767680]">
-              {toPersianDigits(settings.deliveryZones.length)} محدوده فعال
-            </span>
-          </div>
-
+      {/* 3. DELIVERY ZONES SUB-SECTION */}
+      {activeSection === 'delivery' && (
+        <section className="space-y-4 rounded-2xl border border-[#E3E6F3] bg-white p-4 sm:p-5">
           <div className="space-y-2.5">
             {settings.deliveryZones.map((z) => (
               <div
                 key={z.id}
-                className="space-y-2 rounded-2xl border border-[#EAEDEF] bg-[#F8F9FA] p-3 text-xs"
+                className="space-y-2.5 rounded-2xl border border-[#EAEDEF] bg-[#F8F9FA] p-3.5 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-bold text-[#1B1B21]">{z.name}</div>
@@ -352,7 +562,10 @@ export const StoreSettingsPage: React.FC = () => {
             ))}
           </div>
 
-          <form onSubmit={addZone} className="space-y-2 rounded-2xl border border-dashed border-[#BAC3FF] bg-[#F5F7FF] p-3">
+          <form
+            onSubmit={addZone}
+            className="space-y-2.5 rounded-2xl border border-dashed border-[#BAC3FF] bg-[#F5F7FF] p-3.5"
+          >
             <div className="text-xs font-bold text-[#00105B]">افزودن محدوده ارسال جدید</div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <input
@@ -397,24 +610,23 @@ export const StoreSettingsPage: React.FC = () => {
             </div>
           </form>
         </section>
+      )}
 
-        {/* 4. Thermal POS Printer & Sound Alert */}
-        <section className="space-y-3.5 rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-2.5">
-            <div className="flex items-center gap-2">
-              <Printer className="h-4 w-4 text-[#3A4BA8]" />
-              <h2 className="text-sm font-bold text-[#1B1B21]">پرینتر حرارتی و زنگ صندوق</h2>
-            </div>
+      {/* 4. THERMAL PRINTER & SOUND SUB-SECTION */}
+      {activeSection === 'printer' && (
+        <section className="space-y-4 rounded-2xl border border-[#E3E6F3] bg-white p-4 sm:p-5">
+          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-3">
+            <span className="text-xs font-semibold text-[#767680]">تنظیمات چاپگر فیش و هشدار</span>
             <button
               type="button"
               onClick={() => {
                 playOrderChime();
                 pushToast({ title: 'صدای زنگ هشدار سفارش جدید تست شد', variant: 'info' });
               }}
-              className="inline-flex h-8 items-center gap-1 rounded-xl bg-[#EFF2FF] px-2.5 text-[11px] font-bold text-[#3A4BA8] hover:bg-[#DEE0FF]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#EFF2FF] px-3 text-xs font-bold text-[#3A4BA8] hover:bg-[#DEE0FF]"
             >
-              <Volume2 className="h-3.5 w-3.5" />
-              <span>تست زنگ</span>
+              <Volume2 className="h-4 w-4" />
+              <span>تست صدای زنگ</span>
             </button>
           </div>
 
@@ -431,10 +643,10 @@ export const StoreSettingsPage: React.FC = () => {
             />
           </div>
 
-          <div className="space-y-2 rounded-2xl bg-[#F5F6FB] p-3 text-xs">
+          <div className="space-y-2.5 rounded-2xl bg-[#F5F6FB] p-3.5 text-xs">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 font-medium text-[#1B1B21]">
-                <BellRing className="h-3.5 w-3.5 text-[#7A0A0D]" />
+                <BellRing className="h-4 w-4 text-[#7A0A0D]" />
                 <span>پخش زنگ هشدار هنگام سفارش جدید</span>
               </span>
               <button
@@ -482,58 +694,53 @@ export const StoreSettingsPage: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#1B1B21]">متن سربرگ فیش</label>
-            <input
-              type="text"
-              value={pos.receiptHeader}
-              onChange={(e) =>
-                updateSettings({ posConfig: { ...pos, receiptHeader: e.target.value } })
-              }
-              className="h-10 w-full rounded-xl border border-[#E3E6F3] bg-[#F8F9FA] px-3 text-xs focus:border-[#3A4BA8] focus:bg-white"
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-[#1B1B21]">متن سربرگ فیش</label>
+              <input
+                type="text"
+                value={pos.receiptHeader}
+                onChange={(e) =>
+                  updateSettings({ posConfig: { ...pos, receiptHeader: e.target.value } })
+                }
+                className="h-10 w-full rounded-xl border border-[#E3E6F3] bg-[#F8F9FA] px-3 text-xs focus:border-[#3A4BA8] focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-[#1B1B21]">متن پاورقی فیش</label>
+              <input
+                type="text"
+                value={pos.receiptFooter}
+                onChange={(e) =>
+                  updateSettings({ posConfig: { ...pos, receiptFooter: e.target.value } })
+                }
+                className="h-10 w-full rounded-xl border border-[#E3E6F3] bg-[#F8F9FA] px-3 text-xs focus:border-[#3A4BA8] focus:bg-white"
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#1B1B21]">متن پاورقی فیش</label>
-            <input
-              type="text"
-              value={pos.receiptFooter}
-              onChange={(e) =>
-                updateSettings({ posConfig: { ...pos, receiptFooter: e.target.value } })
-              }
-              className="h-10 w-full rounded-xl border border-[#E3E6F3] bg-[#F8F9FA] px-3 text-xs focus:border-[#3A4BA8] focus:bg-white"
-            />
-          </div>
-
-          {/* Mini Thermal Receipt Live Preview */}
-          <div className="rounded-2xl border border-dashed border-[#C7C5D0] bg-[#FAFBFD] p-3 text-center text-[10px] leading-relaxed text-[#46464F]">
+          <div className="rounded-2xl border border-dashed border-[#C7C5D0] bg-[#FAFBFD] p-3.5 text-center text-xs leading-relaxed text-[#46464F]">
             <div className="font-extrabold text-[#1B1B21]">{pos.receiptHeader}</div>
-            <div className="my-1 border-b border-dashed border-[#C7C5D0]" />
+            <div className="my-1.5 border-b border-dashed border-[#C7C5D0]" />
             <div className="flex justify-between">
               <span>۱× پیتزا فیلتو ایتالیایی</span>
               <span className="font-bold">{formatToman(495000, false)}</span>
             </div>
-            <div className="my-1 border-b border-dashed border-[#C7C5D0]" />
-            <div className="text-[9px] text-[#767680]">{pos.receiptFooter}</div>
+            <div className="my-1.5 border-b border-dashed border-[#C7C5D0]" />
+            <div className="text-[11px] text-[#767680]">{pos.receiptFooter}</div>
           </div>
-        </section>
-      </div>
 
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() =>
-            pushToast({
-              title: 'تمام تنظیمات فروشگاه، درگاه، پیک و پرینتر ذخیره شد',
-              variant: 'success',
-            })
-          }
-          className="h-12 w-full rounded-2xl bg-[#3A4BA8] px-8 text-sm font-bold text-white hover:bg-[#2C3D9A] sm:w-auto"
-        >
-          ذخیره کل تنظیمات فروشگاه
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() =>
+              pushToast({ title: 'تنظیمات پرینتر حرارتی و زنگ ذخیره شد', variant: 'success' })
+            }
+            className="h-11 w-full rounded-2xl bg-[#3A4BA8] text-xs font-bold text-white hover:bg-[#2C3D9A]"
+          >
+            ذخیره تنظیمات پرینتر
+          </button>
+        </section>
+      )}
     </div>
   );
 };

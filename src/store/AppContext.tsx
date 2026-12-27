@@ -61,7 +61,14 @@ export interface ManualOrderInput {
   items: { productId: string; quantity: number }[];
 }
 
+export type ThemeMode = 'light' | 'dark';
+
 interface AppContextValue {
+  // Theme (Light / Dark)
+  theme: ThemeMode;
+  setTheme: (mode: ThemeMode) => void;
+  toggleTheme: () => void;
+
   // Navigation & Demo Modes
   appMode: AppMode;
   setAppMode: (mode: AppMode) => void;
@@ -274,9 +281,65 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return params.get('view') === 'logos';
   }, []);
 
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem('makineh_theme_v1');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // ignore
+    }
+    return 'light';
+  });
+
   const [appMode, setAppModeState] = useState<AppMode>(initialModeFromUrl);
   const [showLogoShowcase, setShowLogoShowcase] = useState<boolean>(initialLogoShowcaseFromUrl);
-  const [activeLogoFile, setActiveLogoFile] = useState<string>('/logos/makineh-classic-light.svg');
+  const [activeLogoFile, setActiveLogoFile] = useState<string>(() => {
+    try {
+      return localStorage.getItem('makineh_theme_v1') === 'dark'
+        ? '/logos/makineh-gold-luxury-dark.svg'
+        : '/logos/makineh-classic-light.svg';
+    } catch {
+      return '/logos/makineh-classic-light.svg';
+    }
+  });
+
+  const setTheme = useCallback((next: ThemeMode) => {
+    setThemeState(next);
+    try {
+      localStorage.setItem('makineh_theme_v1', next);
+    } catch {
+      // ignore
+    }
+    setActiveLogoFile((prev) => {
+      if (next === 'dark') {
+        if (prev.includes('minimal-crimson-light')) return '/logos/makineh-crimson-bright-dark.svg';
+        if (prev.includes('badge-gold-light')) return '/logos/makineh-ivory-transparent-dark.svg';
+        if (prev.includes('-light.svg')) return '/logos/makineh-gold-luxury-dark.svg';
+        return prev;
+      }
+      if (prev.includes('crimson-bright-dark')) return '/logos/makineh-minimal-crimson-light.svg';
+      if (prev.includes('ivory-transparent-dark')) return '/logos/makineh-badge-gold-light.svg';
+      if (prev.includes('-dark.svg')) return '/logos/makineh-classic-light.svg';
+      return prev;
+    });
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  }, [theme, setTheme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#15171F' : '#7A0A0D');
+    }
+  }, [theme]);
   const [channel, setChannel] = useState<OrderChannel>(initialChannelFromUrl);
   const [activeTab, setActiveTab] = useState<CustomerTab>('menu');
   const [showCheckout, setShowCheckout] = useState(false);
@@ -1090,6 +1153,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider
       value={{
+        theme,
+        setTheme,
+        toggleTheme,
         appMode,
         setAppMode,
         showLogoShowcase,
