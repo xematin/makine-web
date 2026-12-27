@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @import "./styles/tokens.css";
 
 /* Uploaded IRANSansX / IRANSansXFaNum Fonts (exact Zoodex typography!) */
@@ -555,6 +556,8 @@ html.dark .matte-recessed {
 }
 
 /* Text Colors in Dark Mode */
+html.dark .text-\[\#000000\],
+html.dark .text-black,
 html.dark .text-\[\#1B1B21\],
 html.dark .text-\[\#1B1B1F\],
 html.dark .text-\[\#001D31\] {
@@ -629,6 +632,10 @@ html.dark .border-\[\#BAC3FF\] {
   border-color: #3d4b82 !important;
 }
 
+html.dark .border-\[\#00105B\] {
+  border-color: #7d92ff !important;
+}
+
 html.dark .ring-\[\#E3E6F3\],
 html.dark .ring-\[\#E9EBF5\],
 html.dark .ring-\[\#DCE1F6\],
@@ -673,7 +680,8 @@ html.dark .recharts-tooltip-wrapper .recharts-default-tooltip {
 }
 
 /* Zoodex SVG Icons readability in Dark Mode */
-html.dark .to-primary-filter {
+html.dark .to-primary-filter,
+html.dark .to-on-primary-filter {
   filter: brightness(0) saturate(100%) invert(71%) sepia(24%) saturate(2200%) hue-rotate(196deg) brightness(105%) contrast(98%) !important;
 }
 
@@ -688,15 +696,20 @@ html.dark img[src*="/zoodex-assets/svg/filters-outline.svg"],
 html.dark img[src*="/zoodex-assets/svg/leading.svg"],
 html.dark img[src*="/zoodex-assets/svg/more-menu.svg"],
 html.dark img[src*="/zoodex-assets/svg/collection.svg"],
-html.dark img[src*="/zoodex-assets/svg/location.svg"] {
-  filter: brightness(0) invert(0.88);
+html.dark img[src*="/zoodex-assets/svg/location.svg"],
+html.dark img[src*="/zoodex-assets/svg/location-line.svg"],
+html.dark img[src*="/zoodex-assets/svg/search-gray.svg"],
+html.dark img[src*="/zoodex-assets/svg/clock.svg"],
+html.dark img[src*="/zoodex-assets/svg/store-status-clock.svg"] {
+  filter: brightness(0) invert(0.88) !important;
 }
 
 html.dark img.to-white-filter {
   filter: brightness(0) invert(1) !important;
 }
 
-html.dark img.to-primary-filter {
+html.dark img.to-primary-filter,
+html.dark img.to-on-primary-filter {
   filter: brightness(0) saturate(100%) invert(71%) sepia(24%) saturate(2200%) hue-rotate(196deg) brightness(105%) contrast(98%) !important;
 }
 

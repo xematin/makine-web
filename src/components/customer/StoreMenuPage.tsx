@@ -361,7 +361,7 @@ export const StoreMenuPage: React.FC = () => {
       <section className="px-4">
         {/* Title + Discount Pill */}
         <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold text-[#000000]">{settings.name}</h1>
+          <h1 className="text-lg font-semibold text-[#1B1B21]">{settings.name}</h1>
           {maxDiscountPct > 0 && (
             <span className="rounded-full bg-[#BA1A20] px-2.5 py-0.5 text-xs font-bold text-white">
               تا {formatPercent(maxDiscountPct)}
