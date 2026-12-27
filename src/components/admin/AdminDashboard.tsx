@@ -1,8 +1,29 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Radio, Settings } from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+} from 'recharts';
+import {
+  Bike,
+  CheckCircle2,
+  ChefHat,
+  Clock,
+  Radio,
+  Settings,
+  TrendingUp,
+} from 'lucide-react';
 import { useApp } from '../../store/AppContext';
 import { AdminPage } from '../../types';
-import { formatToman, toPersianDigits } from '../../utils/persian';
+import { DAILY_SALES_HISTORY } from '../../data/seedData';
+import {
+  formatNumberFa,
+  formatTimePersian,
+  formatToman,
+  toPersianDigits,
+} from '../../utils/persian';
 import { ZoodexIcon } from '../ui/ZoodexIcon';
 import { LiveOrdersBoard } from './LiveOrdersBoard';
 import { DiscountEngineManager } from './DiscountEngineManager';
@@ -11,20 +32,34 @@ import { SalesAnalyticsPage } from './SalesAnalyticsPage';
 import { CustomersAndSmsPage } from './CustomersAndSmsPage';
 import { StoreSettingsPage } from './StoreSettingsPage';
 
-const VALID_PAGES: AdminPage[] = [
-  'hub',
-  'orders',
-  'menu',
-  'discounts',
-  'analytics',
-  'customers',
-  'settings',
-];
+const PATH_TO_PAGE: Record<string, AdminPage> = {
+  '/admin': 'hub',
+  '/admin/': 'hub',
+  '/admin/orders': 'orders',
+  '/admin/menu': 'menu',
+  '/admin/discounts': 'discounts',
+  '/admin/analytics': 'analytics',
+  '/admin/customers': 'customers',
+  '/admin/settings': 'settings',
+};
 
-function getInitialAdminPage(): AdminPage {
+const PAGE_TO_PATH: Record<AdminPage, string> = {
+  hub: '/admin',
+  orders: '/admin/orders',
+  menu: '/admin/menu',
+  discounts: '/admin/discounts',
+  analytics: '/admin/analytics',
+  customers: '/admin/customers',
+  settings: '/admin/settings',
+};
+
+function resolveAdminPageFromLocation(): AdminPage {
   try {
-    const param = new URLSearchParams(window.location.search).get('page') as AdminPage | null;
-    if (param && VALID_PAGES.includes(param)) return param;
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (PATH_TO_PAGE[cleanPath]) return PATH_TO_PAGE[cleanPath];
+
+    const queryPage = new URLSearchParams(window.location.search).get('page') as AdminPage | null;
+    if (queryPage && PAGE_TO_PATH[queryPage]) return queryPage;
   } catch {
     // ignore
   }
@@ -37,10 +72,10 @@ export const AdminDashboard: React.FC = () => {
     activeLogoFile,
     updateSettings,
     orders,
+    updateOrderStatus,
     products,
     categories,
     discountRules,
-    customers,
     smsLogs,
     setAppMode,
     setChannel,
@@ -48,111 +83,102 @@ export const AdminDashboard: React.FC = () => {
     resetDemoData,
   } = useApp();
 
-  const [page, setPage] = useState<AdminPage>(() => getInitialAdminPage());
+  const [page, setPage] = useState<AdminPage>(() => resolveAdminPageFromLocation());
+
+  // Normalize legacy ?view=admin&page=... to clean /admin/... path on mount
+  useEffect(() => {
+    const resolved = resolveAdminPageFromLocation();
+    const targetPath = PAGE_TO_PATH[resolved];
+    if (window.location.pathname !== targetPath || window.location.search.includes('view=admin')) {
+      try {
+        window.history.replaceState({ adminPage: resolved }, '', targetPath);
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
 
   const navigatePage = useCallback((nextPage: AdminPage) => {
     setPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('view', 'admin');
-      url.searchParams.set('page', nextPage);
-      window.history.pushState({ adminPage: nextPage }, '', url.toString());
+      const targetPath = PAGE_TO_PATH[nextPage];
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ adminPage: nextPage }, '', targetPath);
+      }
     } catch {
-      // ignore history errors
+      // ignore
     }
   }, []);
 
   useEffect(() => {
     const handlePop = () => {
-      setPage(getInitialAdminPage());
+      setPage(resolveAdminPageFromLocation());
     };
     window.addEventListener('popstate', handlePop);
     return () => window.removeEventListener('popstate', handlePop);
   }, []);
 
-  const pendingCount = orders.filter((o) => o.status === 'pending').length;
-  const activeOrdersCount = orders.filter((o) =>
-    ['pending', 'confirmed', 'preparing', 'delivering'].includes(o.status)
-  ).length;
-  const activeDiscountsCount = discountRules.filter((r) => r.enabled).length;
-  const unavailableProductsCount = products.filter((p) => !p.available).length;
+  const pendingOrders = orders.filter((o) => o.status === 'pending');
+  const kitchenOrders = orders.filter((o) => o.status === 'confirmed' || o.status === 'preparing');
+  const courierOrders = orders.filter((o) => o.status === 'delivering');
+  const deliveredOrders = orders.filter((o) => o.status === 'delivered');
+
+  const pendingCount = pendingOrders.length;
+  const activeDiscounts = discountRules.filter((r) => r.enabled);
+  const availableProductsCount = products.filter((p) => p.available).length;
+  const unavailableProductsCount = products.length - availableProductsCount;
 
   const todayStats = useMemo(() => {
     const valid = orders.filter((o) => o.status !== 'rejected');
     const sales = valid.reduce((s, o) => s + o.finalTotal, 0);
     const profit = valid.reduce((s, o) => s + o.estimatedProfit, 0);
     const androidCount = valid.filter((o) => o.channel === 'android').length;
+    const deliveryCount = valid.filter((o) => o.deliveryMode === 'delivery').length;
+    const pickupCount = valid.length - deliveryCount;
     const androidPct = valid.length > 0 ? Math.round((androidCount / valid.length) * 100) : 0;
-    return { sales, profit, count: valid.length, androidPct };
+    const marginPct = sales > 0 ? Math.round((profit / sales) * 100) : 0;
+    return {
+      sales,
+      profit,
+      count: valid.length,
+      androidPct,
+      marginPct,
+      deliveryCount,
+      pickupCount,
+    };
   }, [orders]);
 
-  const moduleCards: {
-    id: Exclude<AdminPage, 'hub'>;
-    title: string;
-    subtitle: string;
-    metric: string;
-    icon: string;
-    accentBg: string;
-    badge?: string;
-  }[] = [
-    {
-      id: 'orders',
-      title: 'سفارش‌های لحظه‌ای و صندوق',
-      subtitle: 'تأیید و زمان‌دهی به مشتری، مراحل پخت و ارسال، چاپ فیش و ثبت سفارش تلفنی',
-      metric: `${toPersianDigits(activeOrdersCount)} سفارش جاری`,
-      icon: 'p-list.svg',
-      accentBg: 'bg-[#EFF2FF]',
-      badge: pendingCount > 0 ? `${toPersianDigits(pendingCount)} جدید` : undefined,
-    },
-    {
-      id: 'menu',
-      title: 'منو، قیمت‌ها، دسته‌بندی و سئو',
-      subtitle: 'تغییر سریع قیمت و موجودی، مدیریت دسته‌بندی، آپلود خودکار WebP و سئو هر غذا',
-      metric: `${toPersianDigits(products.length)} غذا در ${toPersianDigits(categories.length)} دسته`,
-      icon: 'collection.svg',
-      accentBg: 'bg-[#FFF4E5]',
-      badge:
-        unavailableProductsCount > 0
-          ? `${toPersianDigits(unavailableProductsCount)} ناموجود`
-          : undefined,
-    },
-    {
-      id: 'discounts',
-      title: 'موتور هوشمند تخفیف‌ها',
-      subtitle: 'تخفیف مجزا اپ اندروید (۳۰٪) و سایت (۱۰٪)، تعدادی، ساعتی، خرید اول/دوم و کوپن',
-      metric: `${toPersianDigits(activeDiscountsCount)} قانون فعال`,
-      icon: 'p-percent.svg',
-      accentBg: 'bg-[#FFEDEB]',
-    },
-    {
-      id: 'analytics',
-      title: 'گزارش فروش و سود مجلل',
-      subtitle: 'نمودار فروش و سود خالص، ساعات اوج سفارش، پرفروش‌ترین غذاها و خروجی اکسل',
-      metric: `فروش امروز: ${formatToman(todayStats.sales)}`,
-      icon: 'prime-group.svg',
-      accentBg: 'bg-[#ECFDF3]',
-    },
-    {
-      id: 'customers',
-      title: 'مشتریان و درگاه ملی پیامک',
-      subtitle: 'تنظیمات کامل وب‌سرویس ملی پیامک، پترن خدماتی OTP و مراحل سفارش، باشگاه VIP',
-      metric: `${toPersianDigits(customers.length)} مشتری • ${toPersianDigits(smsLogs.length)} پیامک`,
-      icon: 'p-user.svg',
-      accentBg: 'bg-[#F3E8FF]',
-      badge: settings.melipayamak.enabled ? 'ملی پیامک متصل' : undefined,
-    },
-    {
-      id: 'settings',
-      title: 'تنظیمات فروشگاه، پیک و درگاه',
-      subtitle: 'مشخصات و ساعات کاری، محدوده و تعرفه پیک، درگاه پرداخت آنلاین و پرینتر حرارتی',
-      metric: `${toPersianDigits(settings.deliveryZones.length)} محدوده ارسال`,
-      icon: 'more-menu.svg',
-      accentBg: 'bg-[#F1F5F9]',
-    },
-  ];
+  const miniSalesData = useMemo(() => {
+    return DAILY_SALES_HISTORY.map((row, idx) =>
+      idx === DAILY_SALES_HISTORY.length - 1
+        ? {
+            day: row.day,
+            sales: Math.round(todayStats.sales / 1000),
+            profit: Math.round(todayStats.profit / 1000),
+          }
+        : {
+            day: row.day,
+            sales: Math.round(row.sales / 1000),
+            profit: Math.round(row.profit / 1000),
+          }
+    );
+  }, [todayStats.sales, todayStats.profit]);
 
-  const currentModuleMeta = moduleCards.find((m) => m.id === page);
+  const navItems: {
+    id: AdminPage;
+    label: string;
+    icon: string;
+    badge?: number;
+  }[] = [
+    { id: 'hub', label: 'داشبورد', icon: 'p-home.svg' },
+    { id: 'orders', label: 'سفارش‌های لحظه‌ای', icon: 'p-list.svg', badge: pendingCount || undefined },
+    { id: 'menu', label: 'منو و قیمت‌ها', icon: 'collection.svg' },
+    { id: 'discounts', label: 'تخفیف‌ها', icon: 'p-percent.svg' },
+    { id: 'analytics', label: 'گزارش فروش', icon: 'prime-group.svg' },
+    { id: 'customers', label: 'مشتریان و پیامک', icon: 'p-user.svg' },
+    { id: 'settings', label: 'تنظیمات', icon: 'more-menu.svg' },
+  ];
 
   const mobileNavItems: {
     id: AdminPage;
@@ -167,103 +193,72 @@ export const AdminDashboard: React.FC = () => {
     { id: 'customers', label: 'پیامک', icon: 'p-user.svg' },
   ];
 
+  const latestSms = smsLogs[0];
+  const activeZonesCount = settings.deliveryZones.filter((z) => z.enabled).length;
+
   return (
     <div className="min-h-screen bg-[#F3F4F6] pb-24 md:pb-8">
       {/* Centered White Zoodex Surface */}
-      <div className="mx-auto min-h-screen max-w-[1120px] bg-white shadow-sm">
-        {/* Dedicated Contextual 64px Sticky Header */}
+      <div className="mx-auto min-h-screen max-w-[1140px] bg-white shadow-sm">
+        {/* Clean Zoodex 64px Sticky Header */}
         <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b-[0.5px] border-[#EAECEF] bg-white/95 px-3 backdrop-blur-xs sm:px-5">
-          {page === 'hub' ? (
-            /* HUB HEADER */
-            <div className="flex min-w-0 items-center gap-2.5">
+          {/* Right: Brand + Store Open/Close 1-Tap Pill */}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigatePage('hub')}
+              className="flex min-w-0 items-center gap-2 text-right focus:outline-none"
+            >
               <img
                 src={activeLogoFile}
                 alt={settings.name}
                 className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
               />
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="truncate text-sm font-extrabold text-[#1B1B21] sm:text-base">
-                    <span className="sm:hidden">مدیریت مکینه</span>
-                    <span className="hidden sm:inline">پنل مدیریت {settings.name}</span>
-                  </h1>
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ isOpen: !settings.isOpen })}
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-2xl px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
-                      settings.isOpen
-                        ? 'bg-[#D4FFDC] text-[#002204]'
-                        : 'bg-[#FFDAD6] text-[#BA1A20]'
-                    }`}
-                  >
-                    <ZoodexIcon name="store-status-clock.svg" className="h-3.5 w-3.5" />
-                    <span>{settings.isOpen ? 'باز است' : 'بسته است'}</span>
-                  </button>
+                <div className="truncate text-sm font-extrabold text-[#1B1B21] sm:text-base">
+                  <span className="sm:hidden">مدیریت مکینه</span>
+                  <span className="hidden sm:inline">پنل مدیریت {settings.name}</span>
                 </div>
                 <p className="hidden text-[11px] text-[#767680] md:block">
-                  هر بخش در صفحه مجزا و با آدرس اختصاصی برای مدیریت سریع و بی‌دردسر باز می‌شود
+                  {PAGE_TO_PATH[page]} • مدیریت یکپارچه سفارش‌ها، منو، تخفیف‌ها و گزارش مالی
                 </p>
               </div>
-            </div>
-          ) : (
-            /* DEDICATED SUB-PAGE HEADER (Back to Hub + Page Title) */
-            <div className="flex min-w-0 items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => navigatePage('hub')}
-                aria-label="بازگشت به صفحه اصلی مدیریت"
-                className="flex h-10 items-center gap-1 rounded-2xl bg-[#F5F6FB] px-2.5 text-xs font-bold text-[#00105B] transition-colors hover:bg-[#EFF2FF] sm:px-3"
-              >
-                <ZoodexIcon name="chevron-r.svg" className="h-4 w-4" />
-                <span className="hidden sm:inline">داشبورد</span>
-              </button>
+            </button>
 
-              <div className="min-w-0">
-                <h1 className="truncate text-sm font-extrabold text-[#1B1B21] sm:text-base">
-                  {currentModuleMeta?.title}
-                </h1>
-                <p className="hidden truncate text-[11px] text-[#767680] lg:block">
-                  {currentModuleMeta?.subtitle}
-                </p>
-              </div>
-            </div>
-          )}
+            <button
+              type="button"
+              onClick={() => updateSettings({ isOpen: !settings.isOpen })}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-2xl px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                settings.isOpen
+                  ? 'bg-[#D4FFDC] text-[#002204]'
+                  : 'bg-[#FFDAD6] text-[#BA1A20]'
+              }`}
+            >
+              <ZoodexIcon name="store-status-clock.svg" className="h-3.5 w-3.5" />
+              <span>{settings.isOpen ? 'باز' : 'بسته'}</span>
+              <span className="hidden sm:inline">است</span>
+            </button>
+          </div>
 
-          {/* Left Header Actions */}
+          {/* Left: Clean Actions */}
           <div className="flex shrink-0 items-center gap-1.5">
-            {page !== 'hub' && (
-              <a
-                href={`/?view=admin&page=${page}`}
-                target="_blank"
-                rel="noreferrer"
-                title="باز کردن این بخش در تب مجزای مرورگر"
-                className="hidden h-9 items-center gap-1.5 rounded-2xl border border-[#E3E6F3] bg-white px-3 text-xs font-semibold text-[#46464F] hover:bg-[#F5F6FB] sm:inline-flex"
-              >
-                <ExternalLink className="h-3.5 w-3.5 text-[#3A4BA8]" />
-                <span>تب جدید</span>
-              </a>
-            )}
+            <button
+              type="button"
+              onClick={() => setShowLogoShowcase(true)}
+              className="hidden h-9 items-center rounded-2xl bg-[#F5F6FB] px-3 text-xs font-medium text-[#46464F] hover:bg-[#EFF1F8] lg:inline-flex"
+            >
+              لوگوها
+            </button>
 
-            {page === 'hub' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setShowLogoShowcase(true)}
-                  className="hidden h-9 items-center rounded-2xl bg-[#F5F6FB] px-3 text-xs font-medium text-[#46464F] hover:bg-[#EFF1F8] lg:inline-flex"
-                >
-                  لوگوها
-                </button>
-                <button
-                  type="button"
-                  onClick={resetDemoData}
-                  title="بازنشانی داده‌های دمو"
-                  aria-label="بازنشانی داده‌های دمو"
-                  className="hidden h-9 w-9 items-center justify-center rounded-2xl bg-[#F5F6FB] hover:bg-[#EFF1F8] sm:flex"
-                >
-                  <ZoodexIcon name="leading.svg" className="h-4 w-4 opacity-60 brightness-0" />
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={resetDemoData}
+              title="بازنشانی داده‌های دمو"
+              aria-label="بازنشانی داده‌های دمو"
+              className="hidden h-9 w-9 items-center justify-center rounded-2xl bg-[#F5F6FB] hover:bg-[#EFF1F8] sm:flex"
+            >
+              <ZoodexIcon name="leading.svg" className="h-4 w-4 opacity-60 brightness-0" />
+            </button>
 
             <button
               type="button"
@@ -290,49 +285,53 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </header>
 
-        {/* Subtle Desktop Quick-Page Breadcrumb Switcher when inside a dedicated sub-page */}
-        {page !== 'hub' && (
-          <div className="hidden border-b border-[#F3F0F4] bg-[#FAFBFD] px-5 py-2 md:block">
-            <nav aria-label="جابه جایی بین صفحات مدیریت" className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
-              <button
-                type="button"
-                onClick={() => navigatePage('hub')}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[#46464F] hover:bg-white"
-              >
-                <ZoodexIcon name="p-home.svg" className="h-3.5 w-3.5 opacity-65" />
-                <span>داشبورد اصلی</span>
-              </button>
-              <span className="text-[#C8C5CA]">/</span>
-              {moduleCards.map((m) => {
-                const active = page === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => navigatePage(m.id)}
-                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors ${
-                      active
-                        ? 'bg-[#00105B] text-white'
-                        : 'text-[#46464F] hover:bg-white'
-                    }`}
-                  >
-                    <ZoodexIcon
-                      name={m.icon}
-                      className={`h-3.5 w-3.5 ${active ? 'to-white-filter' : 'opacity-65'}`}
+        {/* Top Sticky Navigation Bar (Same familiar Zoodex pill bar — navigates to real /admin/* URLs in the same page!) */}
+        <div className="sticky top-[64px] z-20 hidden border-b border-[#E8EBF5] bg-white/95 backdrop-blur-xs md:block">
+          <nav
+            aria-label="بخش‌های پنل مدیریت"
+            className="flex h-14 items-center gap-1.5 overflow-x-auto px-5 py-1 hide-scrollbar"
+          >
+            {navItems.map((item) => {
+              const active = page === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigatePage(item.id)}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-semibold transition-all lg:text-sm ${
+                    active
+                      ? 'bg-[#00105B] text-white shadow-xs'
+                      : 'text-[#1B1B21] hover:bg-[#F5F6FB]'
+                  }`}
+                >
+                  {item.id === 'settings' ? (
+                    <Settings
+                      className={`h-4 w-4 ${active ? 'text-white' : 'text-[#767680]'}`}
                     />
-                    <span>{m.title.split('،')[0]}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-        )}
+                  ) : (
+                    <ZoodexIcon
+                      name={item.icon}
+                      className={`h-4 w-4 ${active ? 'to-white-filter' : 'opacity-65'}`}
+                    />
+                  )}
+                  <span>{item.label}</span>
+                  {item.badge && item.badge > 0 && (
+                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#BA1A20] px-1.5 text-[10px] font-bold text-white">
+                      {toPersianDigits(item.badge)}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-        {/* ===================== PAGE CONTENT ===================== */}
+        {/* ===================== DEDICATED PAGE CONTENT ===================== */}
         <main className="px-3 py-4 sm:px-5 sm:py-5">
           {page === 'hub' ? (
-            <div className="space-y-5">
-              {/* Makineh Crimson VIP POS Hero Summary (ONLY on Hub Home Page — keeps every sub-page spacious!) */}
+            /* ========== LIVE OPERATIONAL DASHBOARD (/admin) ========== */
+            <div className="space-y-4">
+              {/* 1. Makineh Crimson VIP Live Summary Banner */}
               <section className="vip-crimson-card relative overflow-hidden rounded-3xl p-4 text-white sm:p-5">
                 <ZoodexIcon
                   name="faded-ovals.svg"
@@ -346,7 +345,7 @@ export const AdminDashboard: React.FC = () => {
                         VIP POS
                       </span>
                       <span className="text-xs font-semibold text-[#FFF8EC] sm:text-sm">
-                        خلاصه لحظه‌ای عملکرد امروز فروشگاه
+                        نمای لحظه‌ای عملکرد امروز فروشگاه
                       </span>
                     </div>
 
@@ -367,150 +366,452 @@ export const AdminDashboard: React.FC = () => {
                           onClick={() => navigatePage('orders')}
                           className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#7A0A0D]"
                         >
-                          {toPersianDigits(pendingCount)} سفارش جدید!
+                          {toPersianDigits(pendingCount)} سفارش جدید منتظر تأیید!
                         </button>
                       )}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 rounded-2xl bg-gradient-to-b from-white/25 to-white/15 text-center backdrop-blur-[2px] sm:grid-cols-4">
-                    <div className="border-b border-l border-white/15 px-2 py-3 sm:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => navigatePage('analytics')}
+                      className="border-b border-l border-white/15 px-2 py-3 transition-colors hover:bg-white/10 sm:border-b-0"
+                    >
                       <div className="text-[11px] text-white/80">فروش امروز</div>
                       <div className="mt-0.5 text-xs font-extrabold text-white sm:text-base">
                         {formatToman(todayStats.sales)}
                       </div>
-                    </div>
-                    <div className="border-b border-white/15 px-2 py-3 sm:border-b-0 sm:border-l">
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigatePage('analytics')}
+                      className="border-b border-white/15 px-2 py-3 transition-colors hover:bg-white/10 sm:border-b-0 sm:border-l"
+                    >
                       <div className="text-[11px] text-white/80">سود خالص امروز</div>
                       <div className="mt-0.5 text-xs font-extrabold text-[#FAF3D3] sm:text-base">
                         {formatToman(todayStats.profit)}
                       </div>
-                    </div>
-                    <div className="border-l border-white/15 px-2 py-3">
-                      <div className="text-[11px] text-white/80">منتظر تأیید</div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigatePage('orders')}
+                      className="border-l border-white/15 px-2 py-3 transition-colors hover:bg-white/10"
+                    >
+                      <div className="text-[11px] text-white/80">سفارش‌های امروز</div>
                       <div className="mt-0.5 text-xs font-extrabold text-white sm:text-base">
-                        {toPersianDigits(pendingCount)} سفارش
+                        {toPersianDigits(todayStats.count)} سفارش
                       </div>
-                    </div>
-                    <div className="px-2 py-3">
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigatePage('discounts')}
+                      className="px-2 py-3 transition-colors hover:bg-white/10"
+                    >
                       <div className="text-[11px] text-white/80">سهم اپ اندروید</div>
                       <div className="mt-0.5 text-xs font-extrabold text-white sm:text-base">
                         {toPersianDigits(todayStats.androidPct)}٪
                       </div>
-                    </div>
+                    </button>
                   </div>
                 </div>
               </section>
 
-              {/* Urgent Pending Alert Strip if any order is waiting */}
-              {pendingCount > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#7A0A0D] bg-[#FFF5F5] px-4 py-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#7A0A0D] sm:text-sm">
-                    <ZoodexIcon name="store-status-clock.svg" className="to-error-filter h-5 w-5" />
-                    <span>
-                      {toPersianDigits(pendingCount)} سفارش جدید دریافت شده و منتظر تأیید و اعلام زمان
-                      است!
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigatePage('orders')}
-                    className="h-9 rounded-xl bg-[#7A0A0D] px-4 text-xs font-bold text-white hover:bg-[#590507]"
-                  >
-                    مشاهده و تأیید سفارش‌ها
-                  </button>
-                </div>
-              )}
-
-              {/* 6 Dedicated Module Launcher Cards (Each opens its own dedicated page OR new browser tab!) */}
-              <section>
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-extrabold text-[#1B1B21] sm:text-base">
-                    بخش‌های مدیریتی (هر بخش در صفحه مجزا)
-                  </h2>
-                  <span className="text-[11px] text-[#767680]">
-                    برای مدیریت هم‌زمان می‌توانید هر بخش را در تب جدید باز کنید
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {moduleCards.map((card) => (
+              {/* 2. Live 4-Stage Order & Courier Pipeline Strip (Clickable directly to /admin/orders) */}
+              <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <button
+                  type="button"
+                  onClick={() => navigatePage('orders')}
+                  className={`flex items-center justify-between rounded-2xl border p-3.5 text-right transition-all hover:shadow-sm ${
+                    pendingCount > 0
+                      ? 'border-[#7A0A0D] bg-[#FFF5F5]'
+                      : 'border-[#E3E6F3] bg-white hover:border-[#3A4BA8]'
+                  }`}
+                >
+                  <div>
+                    <div className="text-[11px] font-medium text-[#767680]">منتظر تأیید</div>
                     <div
-                      key={card.id}
-                      className="group flex flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4 transition-all hover:border-[#3A4BA8] hover:shadow-[0_8px_24px_rgba(58,75,168,0.09)]"
+                      className={`mt-1 text-lg font-extrabold ${
+                        pendingCount > 0 ? 'text-[#7A0A0D]' : 'text-[#1B1B21]'
+                      }`}
                     >
+                      {toPersianDigits(pendingCount)}
+                    </div>
+                  </div>
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                      pendingCount > 0 ? 'bg-[#FFDAD6] text-[#7A0A0D]' : 'bg-[#F5F6FB] text-[#767680]'
+                    }`}
+                  >
+                    <Clock className="h-5 w-5" />
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigatePage('orders')}
+                  className="flex items-center justify-between rounded-2xl border border-[#E3E6F3] bg-white p-3.5 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                >
+                  <div>
+                    <div className="text-[11px] font-medium text-[#767680]">در حال پخت</div>
+                    <div className="mt-1 text-lg font-extrabold text-[#E37100]">
+                      {toPersianDigits(kitchenOrders.length)}
+                    </div>
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF4E5] text-[#E37100]">
+                    <ChefHat className="h-5 w-5" />
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigatePage('orders')}
+                  className="flex items-center justify-between rounded-2xl border border-[#E3E6F3] bg-white p-3.5 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                >
+                  <div>
+                    <div className="text-[11px] font-medium text-[#767680]">در مسیر پیک</div>
+                    <div className="mt-1 text-lg font-extrabold text-[#3A4BA8]">
+                      {toPersianDigits(courierOrders.length)}
+                    </div>
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF2FF] text-[#3A4BA8]">
+                    <Bike className="h-5 w-5" />
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigatePage('orders')}
+                  className="flex items-center justify-between rounded-2xl border border-[#E3E6F3] bg-white p-3.5 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                >
+                  <div>
+                    <div className="text-[11px] font-medium text-[#767680]">تحویل‌شده</div>
+                    <div className="mt-1 text-lg font-extrabold text-[#067647]">
+                      {toPersianDigits(deliveredOrders.length)}
+                    </div>
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF3] text-[#067647]">
+                    <CheckCircle2 className="h-5 w-5" />
+                  </div>
+                </button>
+              </section>
+
+              {/* 3. Main Operational Grid: Latest Live Orders (7 cols) + Sales Trend Mini Chart (5 cols) */}
+              <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                {/* Latest Orders Feed */}
+                <div className="rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-7">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ZoodexIcon name="p-list.svg" className="to-primary-filter h-5 w-5" />
+                      <h2 className="text-sm font-extrabold text-[#1B1B21]">آخرین سفارش‌های زنده</h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigatePage('orders')}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#3A4BA8] hover:underline"
+                    >
+                      <span>مدیریت همه سفارش‌ها</span>
+                      <ZoodexIcon name="chevron-l.svg" className="to-primary-filter h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="divide-y divide-[#F3F0F4]">
+                    {orders.slice(0, 4).map((order) => (
                       <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => navigatePage(card.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            navigatePage(card.id);
-                          }
-                        }}
-                        className="cursor-pointer space-y-3 focus:outline-none"
+                        key={order.id}
+                        className="flex flex-col gap-2.5 py-3 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div
-                            className={`flex h-12 w-12 items-center justify-center rounded-2xl ${card.accentBg}`}
-                          >
-                            {card.id === 'settings' ? (
-                              <Settings className="h-6 w-6 text-[#3A4BA8]" />
-                            ) : (
-                              <ZoodexIcon
-                                name={card.icon}
-                                className="to-primary-filter h-6 w-6"
-                              />
-                            )}
-                          </div>
-                          {card.badge && (
-                            <span className="rounded-full bg-[#FFEDEB] px-2.5 py-0.5 text-[10px] font-bold text-[#7A0A0D]">
-                              {card.badge}
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => navigatePage('orders')}
+                          onKeyDown={(e) => e.key === 'Enter' && navigatePage('orders')}
+                          className="min-w-0 flex-1 cursor-pointer"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-extrabold text-[#1B1B21] sm:text-sm">
+                              {order.customerName}
                             </span>
-                          )}
+                            <span className="rounded-md bg-[#F5F6FB] px-1.5 py-0.5 text-[10px] font-bold text-[#3A4BA8]">
+                              {order.orderNumber}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                order.status === 'pending'
+                                  ? 'bg-[#FFDAD6] text-[#BA1A20]'
+                                  : order.status === 'preparing' || order.status === 'confirmed'
+                                  ? 'bg-[#FFF4E5] text-[#E37100]'
+                                  : order.status === 'delivering'
+                                  ? 'bg-[#EFF2FF] text-[#3A4BA8]'
+                                  : order.status === 'delivered'
+                                  ? 'bg-[#D4FFDC] text-[#002204]'
+                                  : 'bg-[#F5F6FB] text-[#767680]'
+                              }`}
+                            >
+                              {order.status === 'pending'
+                                ? 'منتظر تأیید'
+                                : order.status === 'confirmed'
+                                ? 'تأییدشده'
+                                : order.status === 'preparing'
+                                ? 'در حال پخت'
+                                : order.status === 'delivering'
+                                ? 'در مسیر پیک'
+                                : order.status === 'delivered'
+                                ? 'تحویل شد'
+                                : 'لغو'}
+                            </span>
+                          </div>
+                          <div className="mt-1 truncate text-[11px] text-[#767680]">
+                            {order.items.map((i) => `${toPersianDigits(i.quantity)}× ${i.name}`).join('، ')}
+                          </div>
+                          <div className="mt-1 flex items-center gap-2 text-[10px] text-[#767680]">
+                            <span>{formatTimePersian(order.createdAt)}</span>
+                            <span>•</span>
+                            <span>
+                              {order.deliveryMode === 'pickup'
+                                ? 'تحویل حضوری'
+                                : order.address?.zone || 'پیک اختصاصی'}
+                            </span>
+                            <span>•</span>
+                            <span className="font-bold text-[#1B1B21]">
+                              {formatToman(order.finalTotal)}
+                            </span>
+                          </div>
                         </div>
 
-                        <div>
-                          <h3 className="text-sm font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
-                            {card.title}
-                          </h3>
-                          <p className="mt-1 text-xs leading-relaxed text-[#767680]">
-                            {card.subtitle}
-                          </p>
+                        {/* Quick 1-Tap Kitchen Action directly from Dashboard */}
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {order.status === 'pending' ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateOrderStatus(order.id, 'confirmed', {
+                                  prepMinutes: settings.defaultPrepMinutes,
+                                })
+                              }
+                              className="h-9 rounded-xl bg-[#3A4BA8] px-3 text-[11px] font-bold text-white hover:bg-[#2C3D9A]"
+                            >
+                              تأیید فوری ({toPersianDigits(settings.defaultPrepMinutes)} د)
+                            </button>
+                          ) : order.status === 'confirmed' ? (
+                            <button
+                              type="button"
+                              onClick={() => updateOrderStatus(order.id, 'preparing')}
+                              className="h-9 rounded-xl bg-[#FFF4E5] px-3 text-[11px] font-bold text-[#B54708] hover:bg-[#FFE4C2]"
+                            >
+                              شروع پخت
+                            </button>
+                          ) : order.status === 'preparing' ? (
+                            <button
+                              type="button"
+                              onClick={() => updateOrderStatus(order.id, 'delivering')}
+                              className="h-9 rounded-xl bg-[#EFF2FF] px-3 text-[11px] font-bold text-[#3A4BA8] hover:bg-[#DEE0FF]"
+                            >
+                              تحویل به پیک
+                            </button>
+                          ) : order.status === 'delivering' ? (
+                            <button
+                              type="button"
+                              onClick={() => updateOrderStatus(order.id, 'delivered')}
+                              className="h-9 rounded-xl bg-[#D4FFDC] px-3 text-[11px] font-bold text-[#002204] hover:bg-[#BCF0B4]"
+                            >
+                              ثبت تحویل
+                            </button>
+                          ) : null}
                         </div>
                       </div>
+                    ))}
+                  </div>
+                </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-[#F3F0F4] pt-3">
-                        <span className="text-[11px] font-bold text-[#00105B]">{card.metric}</span>
+                {/* Live Sales & Profit Mini Analytics Widget (Entire card clicks straight to /admin/analytics) */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigatePage('analytics')}
+                  onKeyDown={(e) => e.key === 'Enter' && navigatePage('analytics')}
+                  className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4 transition-all hover:border-[#3A4BA8] hover:shadow-sm lg:col-span-5"
+                >
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-sm font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
+                          خلاصه گزارش فروش هفته
+                        </h2>
+                        <p className="text-[11px] text-[#767680]">
+                          حاشیه سود امروز: <strong className="text-[#067647]">{toPersianDigits(todayStats.marginPct)}٪</strong>
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#D4FFDC] px-2.5 py-0.5 text-[10px] font-bold text-[#002204]">
+                        <TrendingUp className="h-3 w-3" />
+                        +۲۲٪
+                      </span>
+                    </div>
 
-                        <div className="flex items-center gap-1.5">
-                          <a
-                            href={`/?view=admin&page=${card.id}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            title="باز کردن در تب جدید"
-                            className="inline-flex h-8 items-center gap-1 rounded-xl bg-[#F5F6FB] px-2.5 text-[11px] font-semibold text-[#46464F] hover:bg-[#EFF2FF] hover:text-[#3A4BA8]"
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                            <span>تب جدید</span>
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => navigatePage(card.id)}
-                            className="inline-flex h-8 items-center gap-1 rounded-xl bg-[#3A4BA8] px-3 text-[11px] font-bold text-white hover:bg-[#2C3D9A]"
-                          >
-                            <span>ورود</span>
-                            <ZoodexIcon
-                              name="chevron-l.svg"
-                              className="to-white-filter h-3.5 w-3.5"
-                            />
-                          </button>
+                    <div className="h-44 w-full" dir="ltr">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={miniSalesData} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+                          <defs>
+                            <linearGradient id="hubSalesGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#3A4BA8" stopOpacity={0.32} />
+                              <stop offset="95%" stopColor="#3A4BA8" stopOpacity={0.02} />
+                            </linearGradient>
+                          </defs>
+                          <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#767680' }} axisLine={false} tickLine={false} />
+                          <Tooltip
+                            formatter={(val: number, name: string) => [
+                              `${toPersianDigits(val.toLocaleString('en-US'))} هزار تومان`,
+                              name === 'sales' ? 'فروش' : 'سود',
+                            ]}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="sales"
+                            stroke="#3A4BA8"
+                            strokeWidth={2.2}
+                            fill="url(#hubSalesGrad)"
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="profit"
+                            stroke="#7A0A0D"
+                            strokeWidth={2}
+                            fill="none"
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between border-t border-[#F3F0F4] pt-2.5 text-xs">
+                    <span className="text-[#767680]">مشاهده تحلیل کامل، ساعات اوج و اکسل</span>
+                    <ZoodexIcon name="chevron-l.svg" className="to-primary-filter h-4 w-4" />
+                  </div>
+                </div>
+              </section>
+
+              {/* 4. Bottom Live Operational Snapshot Widgets (Pure Clickable Cards — ZERO redundant buttons!) */}
+              <section className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+                {/* Courier & Delivery Status Widget */}
+                <button
+                  type="button"
+                  onClick={() => navigatePage('settings')}
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                >
+                  <div className="w-full">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
+                        وضعیت پیک و محدوده‌های ارسال
+                      </span>
+                      <ZoodexIcon name="outline-motor.svg" className="to-primary-filter h-5 w-5" />
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                      <div className="rounded-xl bg-[#F5F6FB] p-2.5">
+                        <div className="text-[10px] text-[#767680]">ارسال با پیک</div>
+                        <div className="mt-0.5 font-extrabold text-[#1B1B21]">
+                          {toPersianDigits(todayStats.deliveryCount)} سفارش
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#F5F6FB] p-2.5">
+                        <div className="text-[10px] text-[#767680]">تحویل حضوری</div>
+                        <div className="mt-0.5 font-extrabold text-[#1B1B21]">
+                          {toPersianDigits(todayStats.pickupCount)} سفارش
                         </div>
                       </div>
                     </div>
-                  ))}
+                  </div>
+                  <div className="mt-3 flex w-full items-center justify-between border-t border-[#F3F0F4] pt-2.5 text-[11px] text-[#767680]">
+                    <span>
+                      {toPersianDigits(activeZonesCount)} محدوده فعال • رایگان بالای{' '}
+                      {formatToman(settings.freeDeliveryThreshold, false)}
+                    </span>
+                    <ZoodexIcon name="chevron-l.svg" className="h-3.5 w-3.5 opacity-55" />
+                  </div>
+                </button>
+
+                {/* Menu Stock & Active Discounts Widget */}
+                <div className="flex flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4">
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => navigatePage('menu')}
+                      className="flex w-full items-center justify-between rounded-xl bg-[#F8F9FA] p-2.5 text-right transition-colors hover:bg-[#EFF2FF]"
+                    >
+                      <div>
+                        <div className="text-xs font-extrabold text-[#1B1B21]">وضعیت منو و موجودی</div>
+                        <div className="mt-0.5 text-[11px] text-[#767680]">
+                          {toPersianDigits(availableProductsCount)} موجود در{' '}
+                          {toPersianDigits(categories.length)} دسته
+                          {unavailableProductsCount > 0 && (
+                            <span className="mr-1 font-bold text-[#BA1A20]">
+                              ({toPersianDigits(unavailableProductsCount)} ناموجود)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <ZoodexIcon name="chevron-l.svg" className="to-primary-filter h-4 w-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => navigatePage('discounts')}
+                      className="flex w-full items-center justify-between rounded-xl bg-[#FFF7F6] p-2.5 text-right transition-colors hover:bg-[#FFEDEB]"
+                    >
+                      <div>
+                        <div className="text-xs font-extrabold text-[#7A0A0D]">
+                          قوانین تخفیف فعال ({toPersianDigits(activeDiscounts.length)})
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-[#7A0A0D]/80">
+                          اپ اندروید ۳۰٪ • وب‌سایت ۱۰٪ • خرید اول و کوپن
+                        </div>
+                      </div>
+                      <ZoodexIcon name="chevron-l.svg" className="to-error-filter h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
+
+                {/* Melipayamak & Latest SMS Status Widget */}
+                <button
+                  type="button"
+                  onClick={() => navigatePage('customers')}
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E3E6F3] bg-white p-4 text-right transition-all hover:border-[#3A4BA8] hover:shadow-sm"
+                >
+                  <div className="w-full">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-[#1B1B21] group-hover:text-[#3A4BA8]">
+                        درگاه ملی پیامک و مشتریان
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          settings.melipayamak.enabled
+                            ? 'bg-[#D4FFDC] text-[#002204]'
+                            : 'bg-[#FFDAD6] text-[#BA1A20]'
+                        }`}
+                      >
+                        {settings.melipayamak.enabled ? 'متصل' : 'خاموش'}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 rounded-xl bg-[#F5F6FB] p-2.5 text-[11px]">
+                      <div className="flex items-center justify-between font-bold text-[#00105B]">
+                        <span>اعتبار: {formatNumberFa(settings.melipayamak.creditRemaining)} پیامک</span>
+                        <span className="is-ltr text-[10px] text-[#767680]">
+                          {settings.melipayamak.senderNumber}
+                        </span>
+                      </div>
+                      {latestSms && (
+                        <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-[#46464F]">
+                          آخرین ارسال: {latestSms.message}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex w-full items-center justify-between border-t border-[#F3F0F4] pt-2.5 text-[11px] text-[#767680]">
+                    <span>تنظیمات پترن‌ها و ارسال پیامک گروهی</span>
+                    <ZoodexIcon name="chevron-l.svg" className="h-3.5 w-3.5 opacity-55" />
+                  </div>
+                </button>
               </section>
             </div>
           ) : page === 'orders' ? (

@@ -155,13 +155,11 @@ export const DemoControlBar: React.FC = () => {
 
           <div className="mt-2.5 flex items-center justify-between gap-1.5 border-t border-[#F3F0F4] pt-2">
             <a
-              href="/?view=admin&page=hub"
-              target="_blank"
-              rel="noreferrer"
+              href="/admin"
               className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3A4BA8] hover:underline"
             >
               <ExternalLink className="h-3 w-3" />
-              <span>پنل در تب جدید</span>
+              <span>ورود به /admin</span>
             </a>
             <button
               type="button"

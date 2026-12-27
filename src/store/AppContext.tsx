@@ -258,6 +258,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const initial = useMemo(() => loadInitialPersisted(), []);
 
   const initialModeFromUrl: AppMode = useMemo(() => {
+    const path = window.location.pathname;
+    if (path === '/admin' || path.startsWith('/admin/')) return 'admin';
     const params = new URLSearchParams(window.location.search);
     return params.get('view') === 'admin' ? 'admin' : 'customer';
   }, []);
@@ -308,17 +310,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setAppMode = useCallback((mode: AppMode) => {
     setAppModeState(mode);
     try {
-      const url = new URL(window.location.href);
       if (mode === 'admin') {
-        url.searchParams.set('view', 'admin');
-        if (!url.searchParams.get('page')) {
-          url.searchParams.set('page', 'hub');
-        }
+        const path = window.location.pathname;
+        const targetPath = path.startsWith('/admin') ? path : '/admin';
+        window.history.pushState({}, '', targetPath);
       } else {
-        url.searchParams.delete('view');
-        url.searchParams.delete('page');
+        window.history.pushState({}, '', '/');
       }
-      window.history.pushState({}, '', url.toString());
     } catch {
       // ignore history errors
     }
@@ -326,8 +324,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     const onPop = () => {
+      const path = window.location.pathname;
       const params = new URLSearchParams(window.location.search);
-      setAppModeState(params.get('view') === 'admin' ? 'admin' : 'customer');
+      const isAdmin = path === '/admin' || path.startsWith('/admin/') || params.get('view') === 'admin';
+      setAppModeState(isAdmin ? 'admin' : 'customer');
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
