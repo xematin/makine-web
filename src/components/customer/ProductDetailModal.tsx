@@ -74,8 +74,8 @@ export const ProductDetailModal: React.FC = () => {
       aria-label={product.name}
       className="max-w-app fixed top-0 left-1/2 z-[60] flex h-full w-full -translate-x-1/2 flex-col bg-white shadow-2xl animate-fade-in"
     >
-      {/* Exact Zoodex Product Modal 56px Header (chevron-r.svg | title | heart-outline.svg) */}
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#F3F0F4] px-4">
+      {/* Exact Zoodex Product Modal 56px Header (safe-area aware for iOS standalone PWA) */}
+      <header className="flex min-h-[calc(56px+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-[#F3F0F4] bg-white px-4 pt-[env(safe-area-inset-top)]">
         <button
           type="button"
           onClick={handleClose}

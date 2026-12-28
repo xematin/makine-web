@@ -14,7 +14,9 @@ import {
   Download,
   Moon,
   Radio,
+  RotateCcw,
   Settings,
+  Smartphone,
   Sun,
   TrendingUp,
 } from 'lucide-react';
@@ -27,6 +29,7 @@ import {
   formatToman,
   toPersianDigits,
 } from '../../utils/persian';
+import { AdaptiveSheet } from '../ui/AdaptiveSheet';
 import { ZoodexIcon } from '../ui/ZoodexIcon';
 import { LiveOrdersBoard } from './LiveOrdersBoard';
 import { DiscountEngineManager } from './DiscountEngineManager';
@@ -90,6 +93,7 @@ export const AdminDashboard: React.FC = () => {
   } = useApp();
 
   const [page, setPage] = useState<AdminPage>(() => resolveAdminPageFromLocation());
+  const [moreSheetOpen, setMoreSheetOpen] = useState(false);
 
   // Normalize legacy ?view=admin&page=... to clean /admin/... path on mount (preserving /admin/settings/* sub-paths)
   useEffect(() => {
@@ -198,8 +202,10 @@ export const AdminDashboard: React.FC = () => {
     { id: 'orders', label: 'سفارش‌ها', icon: 'p-list.svg', badge: pendingCount || undefined },
     { id: 'menu', label: 'منو', icon: 'collection.svg' },
     { id: 'analytics', label: 'گزارش', icon: 'prime-group.svg' },
-    { id: 'customers', label: 'پیامک', icon: 'p-user.svg' },
   ];
+
+  const isMoreSectionActive =
+    moreSheetOpen || page === 'discounts' || page === 'customers' || page === 'settings';
 
   const latestSms = smsLogs[0];
   const activeZonesCount = settings.deliveryZones.filter((z) => z.enabled).length;
@@ -208,8 +214,8 @@ export const AdminDashboard: React.FC = () => {
     <div className="min-h-screen bg-[#F3F4F6] pb-24 md:pb-8">
       {/* Centered White/Dark Zoodex Surface */}
       <div className="mx-auto min-h-screen max-w-[1140px] overflow-x-clip bg-white shadow-sm">
-        {/* Clean Zoodex 64px Sticky Header */}
-        <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b-[0.5px] border-[#EAECEF] bg-white/95 px-3 backdrop-blur-xs sm:px-5">
+        {/* Clean Zoodex 64px Solid Sticky Header (zero translucent blur for crisp iOS PWA top bar) */}
+        <header className="sticky top-0 z-30 flex min-h-[calc(64px+env(safe-area-inset-top))] w-full items-center justify-between gap-2 border-b-[0.5px] border-[#EAECEF] bg-white px-3 pt-[env(safe-area-inset-top)] sm:px-5">
           {/* Right: Brand + Store Open/Close 1-Tap Pill */}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
@@ -312,8 +318,8 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </header>
 
-        {/* Top Sticky Navigation Bar (Clean in-page /admin/* routing) */}
-        <div className="sticky top-[64px] z-20 hidden border-b border-[#E8EBF5] bg-white/95 backdrop-blur-xs md:block">
+        {/* Top Sticky Navigation Bar (Clean in-page /admin/* routing, solid surface) */}
+        <div className="sticky top-[calc(64px+env(safe-area-inset-top))] z-20 hidden border-b border-[#E8EBF5] bg-white md:block">
           <nav
             aria-label="بخش‌های پنل مدیریت"
             className="flex h-14 items-center gap-1.5 overflow-x-auto px-5 py-1 hide-scrollbar"
@@ -876,18 +882,21 @@ export const AdminDashboard: React.FC = () => {
         </main>
       </div>
 
-      {/* Zoodex-Style Fixed Bottom Navigation on Mobile (<768px) with Safe-Area Support */}
+      {/* Zoodex-Style Fixed Bottom Navigation on Mobile (<768px) with "بیشتر" Drawer & Safe-Area Support */}
       <nav
         aria-label="ناوبری موبایل مدیریت"
         className="sh-t fixed right-0 bottom-0 left-0 z-40 grid min-h-[76px] grid-cols-5 bg-white pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] md:hidden"
       >
         {mobileNavItems.map((item) => {
-          const active = page === item.id;
+          const active = !moreSheetOpen && page === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => navigatePage(item.id)}
+              onClick={() => {
+                setMoreSheetOpen(false);
+                navigatePage(item.id);
+              }}
               className="flex flex-col items-center justify-center gap-1 focus:outline-none"
             >
               <div className="relative flex h-7 w-7 items-center justify-center">
@@ -911,7 +920,219 @@ export const AdminDashboard: React.FC = () => {
             </button>
           );
         })}
+
+        {/* 5th Tab: "بیشتر" opens clean AdaptiveSheet for SMS, Discounts, Settings & Quick Controls */}
+        <button
+          type="button"
+          onClick={() => setMoreSheetOpen(true)}
+          aria-expanded={moreSheetOpen}
+          aria-haspopup="dialog"
+          className="flex flex-col items-center justify-center gap-1 focus:outline-none"
+        >
+          <div className="relative flex h-7 w-7 items-center justify-center">
+            <ZoodexIcon
+              name="more-menu.svg"
+              className={`h-6 w-6 transition-all ${
+                isMoreSectionActive ? 'to-primary-filter' : 'opacity-65'
+              }`}
+            />
+          </div>
+          <span
+            className={`text-[11px] ${
+              isMoreSectionActive ? 'font-bold text-[#3A4BA8]' : 'font-normal text-[#ACAAAF]'
+            }`}
+          >
+            بیشتر
+          </span>
+        </button>
       </nav>
+
+      {/* Mobile Admin "بیشتر" Sheet — Uncluttered hub for SMS/Customers, Discounts, Settings & Quick Tools */}
+      <AdaptiveSheet
+        open={moreSheetOpen}
+        onClose={() => setMoreSheetOpen(false)}
+        title="بیشتر — سایر بخش‌های مدیریت"
+        zIndexClass="z-[70]"
+      >
+        <div className="space-y-4">
+          {/* Primary Admin Sections */}
+          <div className="space-y-2.5">
+            <div className="px-1 text-xs font-bold text-[#767680]">بخش‌های تکمیلی مدیریت</div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreSheetOpen(false);
+                navigatePage('customers');
+              }}
+              className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-right transition-colors ${
+                page === 'customers'
+                  ? 'border-[#3A4BA8] bg-[#EFF2FF]'
+                  : 'border-[#E3E6F3] bg-[#F5F6FB] hover:bg-[#EFF2FF]'
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-2xs">
+                  <ZoodexIcon name="p-user.svg" className="to-primary-filter h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold text-[#1B1B21]">
+                      مشتریان و درگاه ملی پیامک
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        settings.melipayamak.enabled
+                          ? 'bg-[#D4FFDC] text-[#002204]'
+                          : 'bg-[#FFDAD6] text-[#BA1A20]'
+                      }`}
+                    >
+                      {settings.melipayamak.enabled ? 'متصل' : 'خاموش'}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[#767680]">
+                    تنظیمات پترن، اعتبار {formatNumberFa(settings.melipayamak.creditRemaining)} پیامک و باشگاه مشتریان
+                  </p>
+                </div>
+              </div>
+              <ZoodexIcon name="chevron-l.svg" className="h-4 w-4 shrink-0 opacity-60" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreSheetOpen(false);
+                navigatePage('discounts');
+              }}
+              className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-right transition-colors ${
+                page === 'discounts'
+                  ? 'border-[#3A4BA8] bg-[#EFF2FF]'
+                  : 'border-[#E3E6F3] bg-[#F5F6FB] hover:bg-[#EFF2FF]'
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-2xs">
+                  <ZoodexIcon name="p-percent.svg" className="to-error-filter h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold text-[#1B1B21]">
+                      موتور هوشمند تخفیف‌ها
+                    </span>
+                    <span className="rounded-full bg-[#FFEDEB] px-2 py-0.5 text-[10px] font-bold text-[#7A0A0D]">
+                      {toPersianDigits(activeDiscounts.length)} فعال
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[#767680]">
+                    تخفیف اپ اندروید ۳۰٪، وب‌سایت ۱۰٪، خرید اول و کد کوپن
+                  </p>
+                </div>
+              </div>
+              <ZoodexIcon name="chevron-l.svg" className="h-4 w-4 shrink-0 opacity-60" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMoreSheetOpen(false);
+                navigatePage('settings');
+              }}
+              className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-right transition-colors ${
+                page === 'settings'
+                  ? 'border-[#3A4BA8] bg-[#EFF2FF]'
+                  : 'border-[#E3E6F3] bg-[#F5F6FB] hover:bg-[#EFF2FF]'
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#3A4BA8] shadow-2xs">
+                  <Settings className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold text-[#1B1B21]">
+                    تنظیمات فروشگاه، پیک، درگاه و پرینتر
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-[#767680]">
+                    ساعات کاری، زرین‌پال، محدوده‌های ارسال و پرینتر فیش حرارتی
+                  </p>
+                </div>
+              </div>
+              <ZoodexIcon name="chevron-l.svg" className="h-4 w-4 shrink-0 opacity-60" />
+            </button>
+          </div>
+
+          {/* Quick Utility Actions */}
+          <div className="space-y-2.5 border-t border-[#F3F0F4] pt-4">
+            <div className="px-1 text-xs font-bold text-[#767680]">ابزارهای سریع</div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => updateSettings({ isOpen: !settings.isOpen })}
+                className={`flex items-center justify-center gap-2 rounded-2xl px-3 py-3 text-xs font-bold transition-colors ${
+                  settings.isOpen
+                    ? 'bg-[#D4FFDC] text-[#002204]'
+                    : 'bg-[#FFDAD6] text-[#BA1A20]'
+                }`}
+              >
+                <ZoodexIcon name="store-status-clock.svg" className="h-4 w-4" />
+                <span>فروشگاه {settings.isOpen ? 'باز است' : 'بسته است'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-[#F5F6FB] px-3 py-3 text-xs font-bold text-[#1B1B21] transition-colors hover:bg-[#EFF2FF]"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-[#FBBF24]" />
+                ) : (
+                  <Moon className="h-4 w-4 text-[#3A4BA8]" />
+                )}
+                <span>{theme === 'dark' ? 'حالت روشن' : 'حالت تاریک'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreSheetOpen(false);
+                  setAppMode('customer');
+                  setChannel('android');
+                }}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-[#F5F6FB] px-3 py-3 text-xs font-bold text-[#067647] transition-colors hover:bg-[#D4FFDC]"
+              >
+                <Smartphone className="h-4 w-4" />
+                <span>پیش‌نمایش اپ (۳۰٪)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreSheetOpen(false);
+                  resetDemoData();
+                }}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-[#F5F6FB] px-3 py-3 text-xs font-bold text-[#46464F] transition-colors hover:bg-[#FFDAD6] hover:text-[#BA1A20]"
+              >
+                <RotateCcw className="h-4 w-4" />
+                <span>بازنشانی دمو</span>
+              </button>
+            </div>
+
+            {!pwa.isStandalone && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreSheetOpen(false);
+                  pwa.openInstallSheet();
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FFEDEB] px-4 py-3 text-xs font-extrabold text-[#7A0A0D] transition-colors hover:bg-[#FFDAD6]"
+              >
+                <Download className="h-4 w-4" />
+                <span>نصب پنل مدیریت به‌عنوان اپلیکیشن (PWA)</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </AdaptiveSheet>
     </div>
   );
 };

@@ -111,7 +111,7 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] bg-white pb-24">
       {/* Exact Zoodex /user 64px Sticky Header */}
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b-[0.5px] border-[#F3F0F4] bg-white px-4">
+      <header className="sticky top-0 z-30 flex min-h-[calc(64px+env(safe-area-inset-top))] w-full items-center justify-between border-b-[0.5px] border-[#F3F0F4] bg-white px-4 pt-[env(safe-area-inset-top)]">
         <button
           type="button"
           onClick={() => setActiveTab('menu')}

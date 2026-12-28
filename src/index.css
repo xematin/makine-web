@@ -109,10 +109,11 @@
 }
 
 @layer base {
-  html {
+    html {
     direction: rtl;
     font-family: "IRANSansXFaNum", Tahoma, system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+    scroll-padding-top: calc(128px + env(safe-area-inset-top));
     color-scheme: light;
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
@@ -146,6 +147,19 @@
     textarea,
     select {
       font-size: max(16px, 1rem);
+    }
+  }
+
+  /* Match mobile & iOS standalone body color to solid header to eliminate top blur/grey bleed */
+  @media (max-width: 767px), (display-mode: standalone) {
+    html,
+    body {
+      background-color: #ffffff;
+    }
+
+    html.dark,
+    html.dark body {
+      background-color: #15171f !important;
     }
   }
 
@@ -399,6 +413,22 @@
 
 .is-ltr {
   direction: ltr !important;
+}
+
+/* Solid opaque iOS notch/Dynamic Island status-bar shield (0px tall on desktop/Android, exact safe-area on iPhone) */
+.ios-status-shield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 45;
+  pointer-events: none;
+  background-color: #ffffff;
+}
+
+html.dark .ios-status-shield {
+  background-color: #15171f;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -47,8 +47,14 @@ export const AdaptiveSheet: React.FC<AdaptiveSheetProps> = ({
             : 'max-h-[88dvh] rounded-t-3xl'
         }`}
       >
-        {/* Sticky Header matching Zoodex bottom sheet */}
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#F3F0F4] px-4">
+        {/* Sticky Header matching Zoodex bottom sheet (safe-area top protected when fullHeight) */}
+        <div
+          className={`flex shrink-0 items-center justify-between border-b border-[#F3F0F4] bg-white px-4 ${
+            fullHeight
+              ? 'min-h-[calc(56px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)]'
+              : 'h-14 rounded-t-3xl'
+          }`}
+        >
           <button
             type="button"
             onClick={onClose}

@@ -10,7 +10,7 @@
   "orientation": "any",
   "dir": "rtl",
   "lang": "fa-IR",
-  "theme_color": "#7A0A0D",
+  "theme_color": "#FFFFFF",
   "background_color": "#6C090C",
   "categories": ["food", "shopping", "lifestyle"],
   "prefer_related_applications": false,

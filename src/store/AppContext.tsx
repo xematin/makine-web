@@ -334,7 +334,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#15171F' : '#7A0A0D');
+      meta.setAttribute('content', theme === 'dark' ? '#15171F' : '#FFFFFF');
     }
   }, [theme]);
   const [channel, setChannel] = useState<OrderChannel>(initialChannelFromUrl);

@@ -47,7 +47,7 @@ export const CheckoutView: React.FC = () => {
   return (
     <div className="min-h-[100dvh] bg-white pb-28">
       {/* Exact Zoodex /checkout 64px Header */}
-      <header className="sticky top-0 z-20 grid h-16 grid-cols-[2rem_1fr_2rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4">
+      <header className="sticky top-0 z-20 grid min-h-[calc(64px+env(safe-area-inset-top))] grid-cols-[2rem_1fr_2rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4 pt-[env(safe-area-inset-top)]">
         <button
           type="button"
           onClick={() => setShowCheckout(false)}

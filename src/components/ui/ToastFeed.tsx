@@ -9,7 +9,7 @@ export const ToastFeed: React.FC = () => {
 
   return (
     <div
-      className="pointer-events-none fixed top-[72px] left-1/2 z-[95] flex w-full max-w-[440px] -translate-x-1/2 flex-col gap-2 px-3"
+      className="pointer-events-none fixed top-[calc(72px+env(safe-area-inset-top))] left-1/2 z-[95] flex w-full max-w-[440px] -translate-x-1/2 flex-col gap-2 px-3"
       aria-live="polite"
     >
       {toasts.map((t) => {

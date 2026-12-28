@@ -52,7 +52,7 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="flex h-full w-[300px] max-w-[85vw] flex-col bg-white p-4 shadow-2xl"
+          className="flex h-full w-[300px] max-w-[85vw] flex-col bg-white p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
         >
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-3.5">
@@ -191,7 +191,7 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
   if (variant === 'explore') {
     return (
       <>
-        <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b-[0.5px] border-[#F3F0F4] bg-white px-4">
+        <header className="sticky top-0 z-30 flex min-h-[calc(64px+env(safe-area-inset-top))] w-full items-center justify-between border-b-[0.5px] border-[#F3F0F4] bg-white px-4 pt-[env(safe-area-inset-top)]">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -258,7 +258,7 @@ export const StorefrontHeader: React.FC<StorefrontHeaderProps> = ({ variant = 'v
   /* Single-Storefront Vendor Header: Hamburger Menu right | Address pill center | Bell + Share + Light/Dark Toggle left */
   return (
     <>
-      <header className="sticky top-0 z-30 grid min-h-16 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b-[0.5px] border-[#F3F0F4] bg-white px-3 pt-[env(safe-area-inset-top)] sm:px-4">
+      <header className="sticky top-0 z-30 grid min-h-[calc(64px+env(safe-area-inset-top))] w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b-[0.5px] border-[#F3F0F4] bg-white px-3 pt-[env(safe-area-inset-top)] sm:px-4">
         {/* Right: Clean Hamburger Menu Icon */}
         <div className="flex items-center justify-start">
           <button

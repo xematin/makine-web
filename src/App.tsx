@@ -56,6 +56,7 @@ const AppShell: React.FC = () => {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F3F4F6]">
+      <div aria-hidden="true" className="ios-status-shield" />
       {import.meta.env.DEV && <DemoControlBar />}
       <ToastFeed />
       <PwaExperience />

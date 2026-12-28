@@ -37,7 +37,7 @@ export const CartPage: React.FC = () => {
   if (cart.length === 0) {
     return (
       <div className="flex min-h-[100dvh] flex-col bg-white pb-20">
-        <header className="sticky top-0 z-20 grid h-16 grid-cols-[2rem_1fr_2rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4">
+        <header className="sticky top-0 z-20 grid min-h-[calc(64px+env(safe-area-inset-top))] grid-cols-[2rem_1fr_2rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4 pt-[env(safe-area-inset-top)]">
           <button
             type="button"
             onClick={() => setActiveTab('menu')}
@@ -72,7 +72,7 @@ export const CartPage: React.FC = () => {
   return (
     <div className="min-h-[100dvh] bg-white pb-32">
       {/* Exact Zoodex 3-col Cart Sticky Header */}
-      <header className="sticky top-0 z-20 grid h-16 grid-cols-[2rem_1fr_2rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4">
+      <header className="sticky top-0 z-20 grid min-h-[calc(64px+env(safe-area-inset-top))] grid-cols-[2rem_1fr_2rem] items-center border-b-[0.5px] border-[#F3F0F4] bg-white px-4 pt-[env(safe-area-inset-top)]">
         <button
           type="button"
           onClick={() => setActiveTab('menu')}

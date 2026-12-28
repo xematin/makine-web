@@ -49,7 +49,7 @@ export const PwaExperience: React.FC = () => {
       {!pwa.isOnline && (
         <div
           role="status"
-          className="fixed top-0 right-0 left-0 z-[100] flex items-center justify-center gap-2 bg-[#7A0A0D] px-4 py-2 text-xs font-bold text-[#FAF3D3] shadow-md"
+          className="fixed top-0 right-0 left-0 z-[100] flex items-center justify-center gap-2 bg-[#7A0A0D] px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 text-xs font-bold text-[#FAF3D3] shadow-md"
         >
           <WifiOff className="h-4 w-4 shrink-0" />
           <span>حالت آفلاین فعال است — منو در دسترس است؛ برای ثبت سفارش اتصال اینترنت را وصل کنید</span>

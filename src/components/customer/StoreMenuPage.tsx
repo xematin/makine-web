@@ -119,7 +119,9 @@ export const StoreMenuPage: React.FC = () => {
 
     const el = sectionRefs.current[categoryId];
     if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 128;
+      const headerHeight =
+        document.querySelector('header')?.getBoundingClientRect().height || 64;
+      const y = el.getBoundingClientRect().top + window.scrollY - (headerHeight + 64);
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
@@ -130,7 +132,9 @@ export const StoreMenuPage: React.FC = () => {
       if (isManualScrollingRef.current) return;
       if (groupedCategories.length === 0) return;
 
-      const stickyThreshold = 155; // 64px header + 56px category bar + buffer
+      const headerHeight =
+        document.querySelector('header')?.getBoundingClientRect().height || 64;
+      const stickyThreshold = headerHeight + 90; // header (incl. iOS safe-area) + 56px category bar + buffer
       let currentId = groupedCategories[0].category.id;
 
       // If near bottom of page, activate last visible category
@@ -474,8 +478,8 @@ export const StoreMenuPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Exact Zoodex pitzasi Sticky Menu Category Bar (sticky top-[64px] h-14 border-b-2 border-[#E3E6F3]) */}
-      <div className="sticky top-[64px] z-20 mt-3 border-b-2 border-[#E3E6F3] bg-white">
+      {/* Exact Zoodex pitzasi Sticky Menu Category Bar (safe-area aware top offset) */}
+      <div className="sticky top-[calc(64px+env(safe-area-inset-top))] z-20 mt-3 border-b-2 border-[#E3E6F3] bg-white">
         <div className="flex h-14 items-center gap-2 pr-4 pl-2">
           <button
             type="button"
