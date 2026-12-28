@@ -15,6 +15,7 @@ import { formatToman, toPersianDigits } from '../../utils/persian';
 import { CustomSelect } from '../ui/CustomSelect';
 import { FormattedNumberInput } from '../ui/FormattedNumberInput';
 import { ZoodexIcon } from '../ui/ZoodexIcon';
+import { buildSampleTestOrder, printThermalReceipt } from '../../utils/posHardware';
 
 type SettingsSection = null | 'store' | 'payment' | 'delivery' | 'printer';
 
@@ -615,19 +616,41 @@ export const StoreSettingsPage: React.FC = () => {
       {/* 4. THERMAL PRINTER & SOUND SUB-SECTION */}
       {activeSection === 'printer' && (
         <section className="space-y-4 rounded-2xl border border-[#E3E6F3] bg-white p-4 sm:p-5">
-          <div className="flex items-center justify-between border-b border-[#F3F0F4] pb-3">
-            <span className="text-xs font-semibold text-[#767680]">تنظیمات چاپگر فیش و هشدار</span>
-            <button
-              type="button"
-              onClick={() => {
-                playOrderChime();
-                pushToast({ title: 'صدای زنگ هشدار سفارش جدید تست شد', variant: 'info' });
-              }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#EFF2FF] px-3 text-xs font-bold text-[#3A4BA8] hover:bg-[#DEE0FF]"
-            >
-              <Volume2 className="h-4 w-4" />
-              <span>تست صدای زنگ</span>
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F3F0F4] pb-3">
+            <span className="text-xs font-semibold text-[#767680]">تنظیمات چاپگر فیش و صدای صندوق</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  playOrderChime();
+                  pushToast({
+                    title: 'صدای صندوق (Cash Register) پخش شد',
+                    description: 'همین افکت هنگام ثبت هر سفارش جدید به‌صورت خودکار پخش می‌شود.',
+                    variant: 'success',
+                  });
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#EFF2FF] px-3 text-xs font-bold text-[#3A4BA8] hover:bg-[#DEE0FF]"
+              >
+                <Volume2 className="h-4 w-4" />
+                <span>تست صدای صندوق (Cash)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const ok = printThermalReceipt(buildSampleTestOrder(settings), settings);
+                  pushToast({
+                    title: ok ? `فیش آزمایشی ${pos.paperWidth} به پرینتر ارسال شد` : 'امکان باز کردن پنجره چاپ نبود',
+                    description: ok ? 'می‌توانید روی پرینتر حرارتی چاپ یا PDF ذخیره کنید.' : undefined,
+                    variant: ok ? 'info' : 'warning',
+                  });
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3A4BA8] px-3 text-xs font-bold text-white hover:bg-[#2C3D9A]"
+              >
+                <Printer className="h-4 w-4" />
+                <span>تست چاپ فیش واقعی</span>
+              </button>
+            </div>
           </div>
 
           <div>
@@ -688,6 +711,32 @@ export const StoreSettingsPage: React.FC = () => {
                 <span
                   className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
                     pos.autoPrintOnConfirm ? 'right-5' : 'right-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-[#1B1B21]">نمایش شماره تماس مشتری روی فیش آشپزخانه</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={pos.showCustomerPhoneOnKitchenSlip}
+                onClick={() =>
+                  updateSettings({
+                    posConfig: {
+                      ...pos,
+                      showCustomerPhoneOnKitchenSlip: !pos.showCustomerPhoneOnKitchenSlip,
+                    },
+                  })
+                }
+                className={`relative h-6 w-11 rounded-full transition-colors ${
+                  pos.showCustomerPhoneOnKitchenSlip ? 'bg-[#3A4BA8]' : 'bg-[#C8C5CA]'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                    pos.showCustomerPhoneOnKitchenSlip ? 'right-5' : 'right-0.5'
                   }`}
                 />
               </button>

@@ -17,8 +17,9 @@ import {
 import {
   Award,
   Download,
+  FileSpreadsheet,
+  FileText,
   Flame,
-  Printer,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -29,6 +30,11 @@ import {
   MONTHLY_SALES_HISTORY,
 } from '../../data/seedData';
 import { formatToman, toPersianDigits } from '../../utils/persian';
+import {
+  exportFinancialCsv,
+  exportFinancialExcel,
+  exportFinancialPdfReport,
+} from '../../utils/reportExports';
 import { ZoodexIcon } from '../ui/ZoodexIcon';
 
 type DateRange = 'today' | '7d' | '30d';
@@ -37,7 +43,7 @@ type ChannelFilter = 'all' | 'android' | 'web';
 const CHANNEL_COLORS = ['#059669', '#3A4BA8'];
 
 export const SalesAnalyticsPage: React.FC = () => {
-  const { orders, products, categories, discountRules, pushToast } = useApp();
+  const { settings, orders, products, categories, discountRules, pushToast } = useApp();
   const [range, setRange] = useState<DateRange>('7d');
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>('all');
 
@@ -234,38 +240,64 @@ export const SalesAnalyticsPage: React.FC = () => {
     ];
   }, [filteredLiveOrders, range]);
 
+  const buildReportPayload = () => ({
+    store: settings,
+    rangeLabel: range === 'today' ? 'امروز' : range === '7d' ? '۷ روز اخیر' : '۳۰ روز اخیر',
+    channelLabel:
+      channelFilter === 'android'
+        ? 'اپلیکیشن اندروید'
+        : channelFilter === 'web'
+        ? 'وب‌سایت آنلاین'
+        : 'همه کانال‌ها',
+    summary: {
+      sales: summary.sales,
+      cost: summary.cost,
+      profit: summary.profit,
+      discounts: summary.discounts,
+      deliveryFees: summary.deliveryFees,
+      orderCount: summary.orderCount,
+      rejectedCount: summary.rejectedCount,
+      avgBasket: summary.avgBasket,
+      marginPct: summary.marginPct,
+      completionRate: summary.completionRate,
+      androidPct: channelPieData[0]?.pct ?? 0,
+    },
+    categories: categoryBreakdown.map((c) => ({
+      name: c.name,
+      revenue: c.revenue,
+      pct: c.pct,
+    })),
+    topFoods: topFoods.map((f) => ({
+      name: f.name,
+      qty: f.qty,
+      revenue: f.revenue,
+      profit: f.profit,
+      margin: f.margin,
+    })),
+    orders: filteredLiveOrders,
+  });
+
+  const handleExportExcel = () => {
+    exportFinancialExcel(buildReportPayload());
+    pushToast({
+      title: 'فایل اکسل کامل (.xls) دانلود شد',
+      description: 'شامل خلاصه مالی، جدول پرفروش‌ترین غذاها و ریز سفارش‌ها با فرمت فارسی',
+      variant: 'success',
+    });
+  };
+
   const handleExportCsv = () => {
-    const headers = [
-      'شماره سفارش',
-      'مشتری',
-      'کانال',
-      'روش پرداخت',
-      'وضعیت',
-      'تخفیف کل',
-      'مبلغ نهایی',
-      'بهای تمام‌شده',
-      'سود خالص',
-    ];
-    const rows = orders.map((o) => [
-      o.orderNumber,
-      o.customerName,
-      o.channel,
-      o.paymentMethod,
-      o.status,
-      o.ruleDiscountTotal + o.itemDiscountTotal,
-      o.finalTotal,
-      o.totalCost,
-      o.estimatedProfit,
-    ]);
-    const csv = '\uFEFF' + [headers, ...rows].map((r) => r.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `makineh-financial-report-${range}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    pushToast({ title: 'گزارش مالی کامل (CSV اکسل) دانلود شد', variant: 'success' });
+    exportFinancialCsv(filteredLiveOrders, range);
+    pushToast({ title: 'فایل CSV استاندارد (UTF-8) دانلود شد', variant: 'success' });
+  };
+
+  const handleExportPdf = () => {
+    const ok = exportFinancialPdfReport(buildReportPayload());
+    pushToast({
+      title: ok ? 'گزارش مالی A4 آماده چاپ / ذخیره PDF شد' : 'امکان باز کردن پنجره PDF نبود',
+      description: ok ? 'در پنجره بازشده گزینه Save as PDF یا پرینتر را انتخاب کنید.' : undefined,
+      variant: ok ? 'info' : 'warning',
+    });
   };
 
   return (
@@ -298,23 +330,31 @@ export const SalesAnalyticsPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Action Buttons */}
+            {/* Action Buttons: Excel (.xls), CSV, and Clean A4 PDF Statement */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleExportCsv}
+                onClick={handleExportExcel}
                 className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-white px-3.5 text-xs font-bold text-[#7A0A0D] transition-colors hover:bg-[#FAF3D3]"
               >
-                <Download className="h-4 w-4" />
-                <span>خروجی اکسل (CSV)</span>
+                <FileSpreadsheet className="h-4 w-4" />
+                <span>خروجی اکسل (Excel)</span>
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-white/15 px-3.5 text-xs font-bold text-white backdrop-blur-xs hover:bg-white/25"
+                onClick={handleExportCsv}
+                className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-white/15 px-3 text-xs font-bold text-white backdrop-blur-xs hover:bg-white/25"
               >
-                <Printer className="h-4 w-4" />
-                <span>چاپ گزارش مالی</span>
+                <Download className="h-4 w-4" />
+                <span>CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[#FAF3D3] px-3.5 text-xs font-bold text-[#7A0A0D] transition-colors hover:bg-white"
+              >
+                <FileText className="h-4 w-4" />
+                <span>خروجی PDF / چاپ A4</span>
               </button>
             </div>
           </div>

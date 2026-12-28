@@ -11,9 +11,10 @@ import {
 import { ZoodexAssetImg, ZoodexIcon } from '../ui/ZoodexIcon';
 import { AdaptiveSheet } from '../ui/AdaptiveSheet';
 import { CustomSelect } from '../ui/CustomSelect';
+import { printThermalReceipt } from '../../utils/posHardware';
 
 export const LiveOrdersBoard: React.FC = () => {
-  const { orders, products, updateOrderStatus, createManualOrder, pushToast } = useApp();
+  const { settings, orders, products, updateOrderStatus, createManualOrder, pushToast } = useApp();
   const [prepSelection, setPrepSelection] = useState<Record<string, number>>({});
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('تکمیل ظرفیت آشپزخانه');
@@ -47,10 +48,13 @@ export const LiveOrdersBoard: React.FC = () => {
   const getPrepFor = (o: Order) => prepSelection[o.id] ?? o.estimatedPrepMinutes ?? 25;
 
   const handlePrintReceipt = (order: Order) => {
+    const ok = printThermalReceipt(order, settings);
     pushToast({
-      title: `فیش آشپزخانه ${order.orderNumber} چاپ شد`,
-      description: 'آماده ارسال به پرینتر حرارتی صندوق ویندوز',
-      variant: 'info',
+      title: ok
+        ? `فیش حرارتی ${order.orderNumber} (${settings.posConfig.paperWidth}) آماده چاپ شد`
+        : `خطا در باز کردن پنجره چاپ ${order.orderNumber}`,
+      description: ok ? 'پنجره پرینتر حرارتی صندوق باز شد.' : undefined,
+      variant: ok ? 'info' : 'warning',
     });
   };
 
@@ -58,7 +62,7 @@ export const LiveOrdersBoard: React.FC = () => {
     e.preventDefault();
     const validItems = manualItems.filter((i) => i.productId && i.quantity > 0);
     if (validItems.length === 0) return;
-    createManualOrder({
+    const created = createManualOrder({
       customerName: manualName || 'مشتری حضوری / تلفنی',
       customerPhone: manualPhone || '09130000000',
       deliveryMode: manualDelivery,
@@ -67,6 +71,9 @@ export const LiveOrdersBoard: React.FC = () => {
       note: manualNote,
       items: validItems,
     });
+    if (created && settings.posConfig.autoPrintOnConfirm) {
+      printThermalReceipt(created, settings);
+    }
     setManualName('');
     setManualPhone('');
     setManualAddress('');
@@ -383,9 +390,15 @@ export const LiveOrdersBoard: React.FC = () => {
                         <div className="grid grid-cols-[1fr_auto] gap-2">
                           <button
                             type="button"
-                            onClick={() =>
-                              updateOrderStatus(order.id, 'confirmed', { prepMinutes: prepMins })
-                            }
+                            onClick={() => {
+                              updateOrderStatus(order.id, 'confirmed', { prepMinutes: prepMins });
+                              if (settings.posConfig.autoPrintOnConfirm) {
+                                printThermalReceipt(
+                                  { ...order, status: 'confirmed', estimatedPrepMinutes: prepMins },
+                                  settings
+                                );
+                              }
+                            }}
                             className="h-12 rounded-2xl bg-[#3A4BA8] px-3 text-sm font-bold text-white transition-colors hover:bg-[#2C3D9A]"
                           >
                             تأیید ({toPersianDigits(prepMins)} دقیقه) + پیامک

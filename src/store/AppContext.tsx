@@ -30,6 +30,7 @@ import {
 } from '../data/seedData';
 import { evaluateDiscounts } from '../utils/discountEngine';
 import { formatToman, slugifyPersian, toPersianDigits } from '../utils/persian';
+import { playCashRegisterSound } from '../utils/posHardware';
 import { PwaState, usePwa } from '../hooks/usePwa';
 
 const STORAGE_KEY = 'makineh_demo_state_v3';
@@ -179,26 +180,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 function playChime() {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.36);
-  } catch {
-    // AudioContext may be blocked before user gesture
-  }
+  playCashRegisterSound();
 }
 
 function mergeSettingsWithDefaults(saved?: Partial<StoreSettings>): StoreSettings {
