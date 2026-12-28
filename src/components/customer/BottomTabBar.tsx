@@ -40,7 +40,7 @@ export const BottomTabBar: React.FC = () => {
   return (
     <nav
       aria-label="ناوبری پایین"
-      className="max-w-app sh-t fixed bottom-0 left-1/2 z-[45] grid h-[76px] w-full -translate-x-1/2 grid-cols-5 bg-white pt-2 pb-4"
+      className="max-w-app sh-t fixed bottom-0 left-1/2 z-[45] grid min-h-[76px] w-full -translate-x-1/2 grid-cols-5 bg-white pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]"
     >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;

@@ -20,6 +20,7 @@ import { BottomTabBar } from './components/customer/BottomTabBar';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { ToastFeed } from './components/ui/ToastFeed';
 import { LogoShowcaseModal } from './components/ui/LogoShowcaseModal';
+import { PwaExperience } from './components/pwa/PwaExperience';
 
 const AppShell: React.FC = () => {
   const {
@@ -54,9 +55,10 @@ const AppShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6]">
+    <div className="min-h-screen overflow-x-clip bg-[#F3F4F6]">
       {import.meta.env.DEV && <DemoControlBar />}
       <ToastFeed />
+      <PwaExperience />
 
       {appMode === 'admin' ? (
         <AdminDashboard />

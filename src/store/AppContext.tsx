@@ -30,6 +30,7 @@ import {
 } from '../data/seedData';
 import { evaluateDiscounts } from '../utils/discountEngine';
 import { formatToman, slugifyPersian, toPersianDigits } from '../utils/persian';
+import { PwaState, usePwa } from '../hooks/usePwa';
 
 const STORAGE_KEY = 'makineh_demo_state_v3';
 const CHANNEL_NAME = 'makineh_demo_sync_v3';
@@ -64,10 +65,11 @@ export interface ManualOrderInput {
 export type ThemeMode = 'light' | 'dark';
 
 interface AppContextValue {
-  // Theme (Light / Dark)
+  // Theme (Light / Dark) & PWA
   theme: ThemeMode;
   setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
+  pwa: PwaState;
 
   // Navigation & Demo Modes
   appMode: AppMode;
@@ -273,7 +275,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const initialChannelFromUrl: OrderChannel = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get('channel') === 'android' ? 'android' : 'web';
+    if (params.get('channel') === 'android' || params.get('source') === 'pwa') return 'android';
+    if (
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    ) {
+      return 'android';
+    }
+    return 'web';
+  }, []);
+
+  const initialTabFromUrl: CustomerTab = useMemo(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'offers' || tab === 'orders' || tab === 'cart' || tab === 'profile') return tab;
+    return 'menu';
   }, []);
 
   const initialLogoShowcaseFromUrl = useMemo(() => {
@@ -341,7 +356,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [theme]);
   const [channel, setChannel] = useState<OrderChannel>(initialChannelFromUrl);
-  const [activeTab, setActiveTab] = useState<CustomerTab>('menu');
+  const [activeTab, setActiveTab] = useState<CustomerTab>(initialTabFromUrl);
   const [showCheckout, setShowCheckout] = useState(false);
   const [activeProductModalId, setActiveProductModalId] = useState<string | null>(null);
   const [showStoreInfo, setShowStoreInfo] = useState(false);
@@ -483,6 +498,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [cart, discountRules, channel, currentCustomer, deliveryMode, selectedAddress, settings, couponCode]);
 
   const cartTotalCount = useMemo(() => cart.reduce((sum, i) => sum + i.quantity, 0), [cart]);
+  const pendingOrdersCount = useMemo(
+    () => orders.filter((o) => o.status === 'pending').length,
+    [orders]
+  );
+
+  const pwa = usePwa({
+    badgeCount: appMode === 'admin' ? pendingOrdersCount : cartTotalCount,
+    onInstalled: () => {
+      setChannel('android');
+    },
+  });
 
   const updateSettings = useCallback((patch: Partial<StoreSettings>) => {
     setSettings((prev) => mergeSettingsWithDefaults({ ...prev, ...patch }));
@@ -1156,6 +1182,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         theme,
         setTheme,
         toggleTheme,
+        pwa,
         appMode,
         setAppMode,
         showLogoShowcase,

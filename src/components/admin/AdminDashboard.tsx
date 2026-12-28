@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChefHat,
   Clock,
+  Download,
   Moon,
   Radio,
   Settings,
@@ -73,6 +74,7 @@ export const AdminDashboard: React.FC = () => {
   const {
     theme,
     toggleTheme,
+    pwa,
     settings,
     activeLogoFile,
     updateSettings,
@@ -205,7 +207,7 @@ export const AdminDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F3F4F6] pb-24 md:pb-8">
       {/* Centered White/Dark Zoodex Surface */}
-      <div className="mx-auto min-h-screen max-w-[1140px] bg-white shadow-sm">
+      <div className="mx-auto min-h-screen max-w-[1140px] overflow-x-clip bg-white shadow-sm">
         {/* Clean Zoodex 64px Sticky Header */}
         <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-2 border-b-[0.5px] border-[#EAECEF] bg-white/95 px-3 backdrop-blur-xs sm:px-5">
           {/* Right: Brand + Store Open/Close 1-Tap Pill */}
@@ -246,8 +248,21 @@ export const AdminDashboard: React.FC = () => {
             </button>
           </div>
 
-          {/* Left: Clean Actions (Logo button removed; Theme toggle added cleanly) */}
+          {/* Left: Clean Actions (PWA Install + Theme toggle + Storefront) */}
           <div className="flex shrink-0 items-center gap-1.5">
+            {!pwa.isStandalone && (
+              <button
+                type="button"
+                onClick={pwa.openInstallSheet}
+                title="نصب پنل مدیریت روی ویندوز / موبایل (PWA)"
+                aria-label="نصب اپلیکیشن (PWA)"
+                className="inline-flex h-9 items-center gap-1.5 rounded-2xl bg-[#FFEDEB] px-2.5 text-xs font-bold text-[#7A0A0D] transition-colors hover:bg-[#FFDAD6] sm:px-3"
+              >
+                <Download className="h-4 w-4 shrink-0" />
+                <span className="hidden lg:inline">نصب اپ</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -505,7 +520,7 @@ export const AdminDashboard: React.FC = () => {
               {/* 3. Main Operational Grid: Latest Live Orders (7 cols) + Sales Trend Mini Chart (5 cols) */}
               <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 {/* Latest Orders Feed (Upgraded larger, crystal-clear Order Number, Status Badge & Meta Row!) */}
-                <div className="rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-7">
+                <div className="min-w-0 rounded-2xl border border-[#E3E6F3] bg-white p-4 lg:col-span-7">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <ZoodexIcon name="p-list.svg" className="to-primary-filter h-5 w-5" />
@@ -646,7 +661,7 @@ export const AdminDashboard: React.FC = () => {
                   tabIndex={0}
                   onClick={() => navigatePage('analytics')}
                   onKeyDown={(e) => e.key === 'Enter' && navigatePage('analytics')}
-                  className="matte-widget-surface group flex cursor-pointer flex-col justify-between rounded-2xl p-4 transition-transform duration-150 hover:-translate-y-0.5 lg:col-span-5"
+                  className="matte-widget-surface group flex min-w-0 cursor-pointer flex-col justify-between rounded-2xl p-4 transition-transform duration-150 hover:-translate-y-0.5 lg:col-span-5"
                 >
                   <div>
                     <div className="mb-2 flex items-center justify-between gap-2">
@@ -861,10 +876,10 @@ export const AdminDashboard: React.FC = () => {
         </main>
       </div>
 
-      {/* Zoodex-Style Fixed Bottom Navigation on Mobile (<768px) */}
+      {/* Zoodex-Style Fixed Bottom Navigation on Mobile (<768px) with Safe-Area Support */}
       <nav
         aria-label="ناوبری موبایل مدیریت"
-        className="sh-t fixed right-0 bottom-0 left-0 z-40 grid h-[76px] grid-cols-5 bg-white pt-2 pb-4 md:hidden"
+        className="sh-t fixed right-0 bottom-0 left-0 z-40 grid min-h-[76px] grid-cols-5 bg-white pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] md:hidden"
       >
         {mobileNavItems.map((item) => {
           const active = page === item.id;

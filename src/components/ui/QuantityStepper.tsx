@@ -38,8 +38,8 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
           e.stopPropagation();
           onAdd();
         }}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#00105B] bg-white font-medium text-[#00105B] transition-colors hover:bg-[#EFF2FF] active:scale-[0.98] ${
-          size === 'sm' ? 'h-9 w-28 text-xs' : 'h-10 w-32 text-sm'
+        className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-[#00105B] bg-white font-medium text-[#00105B] transition-colors hover:bg-[#EFF2FF] active:scale-[0.98] ${
+          size === 'sm' ? 'h-9 w-24 text-xs sm:w-28' : 'h-10 w-28 text-xs sm:w-32 sm:text-sm'
         }`}
       >
         <ZoodexIcon name="plus.svg" className="to-on-primary-filter h-3.5 w-3.5" />
@@ -51,8 +51,8 @@ export const QuantityStepper: React.FC<QuantityStepperProps> = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`inline-flex items-center justify-between rounded-2xl bg-white px-0.5 ${
-        size === 'sm' ? 'h-8 w-28' : 'h-10 w-32'
+      className={`inline-flex shrink-0 items-center justify-between rounded-2xl bg-white px-0.5 ${
+        size === 'sm' ? 'h-8 w-24 sm:w-28' : 'h-10 w-28 sm:w-32'
       }`}
     >
       <button

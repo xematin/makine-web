@@ -62,11 +62,11 @@ export const AdaptiveSheet: React.FC<AdaptiveSheetProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">{children}</div>
 
         {/* Optional Sticky Footer */}
         {footer && (
-          <div className="shrink-0 border-t border-[#EAEDEF] bg-white px-4 py-3">{footer}</div>
+          <div className="shrink-0 border-t border-[#EAEDEF] bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">{footer}</div>
         )}
       </div>
     </div>

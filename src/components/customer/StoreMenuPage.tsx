@@ -199,33 +199,33 @@ export const StoreMenuPage: React.FC = () => {
         onClick={() => setActiveProductModalId(product.id)}
         className="flex cursor-pointer flex-col border-b border-[#EAEDEF] py-4 last:border-b-0"
       >
-        {/* Exact Zoodex pitzasi row: text column right (62%), 128x128 square photo left */}
-        <div className="flex items-start justify-between gap-4">
+        {/* Exact Zoodex pitzasi row: fluid text column right, responsive square photo left (96px narrow / 128px standard) */}
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-medium leading-6 text-[#1B1B21]">
+            <h3 className="text-sm font-semibold leading-6 text-[#1B1B21] sm:text-base sm:font-medium">
               {product.name}
             </h3>
-            <p className="mt-1.5 line-clamp-2 text-sm leading-5 text-[#767680]">
+            <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#767680] sm:mt-1.5 sm:text-sm">
               {product.description}
             </p>
           </div>
 
-          <div className="h-32 w-32 shrink-0 overflow-hidden rounded-2xl bg-[#F8F9FA]">
+          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#F8F9FA] sm:h-32 sm:w-32">
             <img
               src={product.image}
               alt={product.name}
               loading="lazy"
-              className={`aspect-square h-32 w-32 rounded-2xl object-cover ${
+              className={`aspect-square h-24 w-24 rounded-2xl object-cover sm:h-32 sm:w-32 ${
                 !product.available ? 'grayscale opacity-50' : ''
               }`}
             />
           </div>
         </div>
 
-        {/* Bottom Pricing & CTA Row matching pitzasi exactly */}
+        {/* Bottom Pricing & CTA Row (graceful wrap at 320px & 200% zoom) */}
         {!hasVariants ? (
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-sm font-bold text-[#1B1B21]">
                 {formatToman(product.price, false)}
                 <span className="mr-1 text-xs font-normal text-[#767680]">تومان</span>
@@ -370,8 +370,8 @@ export const StoreMenuPage: React.FC = () => {
         </div>
 
         {/* Rating + Divider + Open Status Pill (Right) & 'بیشتر <' Pill (Left) */}
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1">
               <ZoodexIcon name="bold-star.svg" className="h-5 w-5" />
               <span className="text-sm font-semibold text-[#1B1B21]">
@@ -617,7 +617,7 @@ export const StoreMenuPage: React.FC = () => {
 
       {/* Clean Floating Cart Summary above Bottom Nav when cart has items */}
       {cartTotalCount > 0 && (
-        <div className="max-w-app fixed bottom-[84px] left-1/2 z-30 w-full -translate-x-1/2 px-4">
+        <div className="max-w-app fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-30 w-full -translate-x-1/2 px-4">
           <button
             type="button"
             onClick={() => setActiveTab('cart')}

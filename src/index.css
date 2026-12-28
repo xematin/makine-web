@@ -114,6 +114,9 @@
     font-family: "IRANSansXFaNum", Tahoma, system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     color-scheme: light;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   html.dark {
@@ -126,7 +129,34 @@
     background-color: #f3f4f6;
     font-family: "IRANSansXFaNum", Tahoma, system-ui, -apple-system, sans-serif;
     font-variant-numeric: tabular-nums;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* Prevent iOS Safari forced viewport auto-zoom when focusing inputs on mobile touch devices */
+  @media (pointer: coarse) and (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: max(16px, 1rem);
+    }
+  }
+
+  /* Safe-area & native feel when launched as installed standalone PWA */
+  @media (display-mode: standalone) {
+    nav,
+    header,
+    button {
+      -webkit-user-select: none;
+      user-select: none;
+    }
   }
 
   button,

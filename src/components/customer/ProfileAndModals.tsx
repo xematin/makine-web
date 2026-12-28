@@ -15,6 +15,7 @@ import { ZoodexIcon } from '../ui/ZoodexIcon';
 /* ===================== 1. EXACT 1:1 ZOODEX /user PROFILE PAGE ===================== */
 export const ProfilePage: React.FC = () => {
   const {
+    pwa,
     currentCustomer,
     channel,
     setChannel,
@@ -90,6 +91,14 @@ export const ProfilePage: React.FC = () => {
       icon: 'info.svg',
       iconClass: 'to-primary-filter h-6 w-6',
       onClick: () => setShowStoreInfo(true),
+    },
+    {
+      id: 'pwa-install',
+      label: pwa.isStandalone
+        ? 'اپلیکیشن مکینه ۶۰ نصب است (PWA)'
+        : 'نصب اپلیکیشن مکینه ۶۰ روی گوشی و ویندوز',
+      icon: 'prime-gift.svg',
+      onClick: () => pwa.openInstallSheet(),
     },
     {
       id: 'admin',

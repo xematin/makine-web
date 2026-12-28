@@ -299,8 +299,8 @@ export const CartPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Exact Zoodex Sticky Checkout Footer */}
-      <div className="max-w-app sh-t fixed bottom-0 left-1/2 z-50 flex w-full -translate-x-1/2 items-center justify-between border-t border-[#EAEDEF] bg-white px-4 py-3.5">
+      {/* Exact Zoodex Sticky Checkout Footer with PWA Safe-Area Inset */}
+      <div className="max-w-app sh-t fixed bottom-0 left-1/2 z-50 flex w-full -translate-x-1/2 items-center justify-between gap-2 border-t border-[#EAEDEF] bg-white px-4 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
         <div>
           <div className="text-xs text-[#767680]">مبلغ قابل پرداخت:</div>
           <div className="text-sm font-bold text-[#1B1B21]">

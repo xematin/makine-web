@@ -1,18 +1,79 @@
 {
+  "id": "/?source=pwa",
   "name": "اغذیه دهه ۶۰ مکینه | سفارش آنلاین",
-  "short_name": "اغذیه مکینه",
-  "start_url": "/?channel=android",
+  "short_name": "مکینه ۶۰",
+  "description": "اپلیکیشن اختصاصی سفارش آنلاین اغذیه دهه ۶۰ مکینه با ۳۰٪ تخفیف ویژه اپلیکیشن، پیگیری زنده مراحل پخت و ارسال و پنل مدیریت",
+  "start_url": "/?source=pwa&channel=android",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
   "dir": "rtl",
   "lang": "fa-IR",
-  "background_color": "#FFFFFF",
   "theme_color": "#7A0A0D",
+  "background_color": "#6C090C",
+  "categories": ["food", "shopping", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/logos/makineh-badge-gold-light.svg",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/apple-touch-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logos/makineh-classic-light.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
-  "description": "اپلیکیشن سفارش آنلاین اختصاصی اغذیه دهه ۶۰ مکینه با تخفیف ویژه کاربران اپلیکیشن و پیگیری زنده مراحل پخت و ارسال"
+  "shortcuts": [
+    {
+      "name": "سفارش سریع غذا",
+      "short_name": "منو",
+      "description": "مشاهده منو و ثبت سفارش با ۳۰٪ تخفیف اپلیکیشن",
+      "url": "/?source=pwa&channel=android",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "تخفیف‌های ضیافت مکینه",
+      "short_name": "تخفیف‌ها",
+      "description": "مشاهده پیشنهادهای ویژه و کدهای تخفیف فعال",
+      "url": "/?source=pwa&tab=offers&channel=android",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "پیگیری سفارش من",
+      "short_name": "سفارش‌ها",
+      "description": "مشاهده وضعیت زنده پخت و ارسال پیک",
+      "url": "/?source=pwa&tab=orders&channel=android",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "پنل مدیریت صندوق",
+      "short_name": "مدیریت",
+      "description": "ورود مستقیم به داشبورد مدیریت سفارش‌ها و فروش",
+      "url": "/admin?source=pwa",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
 }

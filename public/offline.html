@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#7A0A0D" />
+    <title>اتصال اینترنت قطع است | اغذیه دهه ۶۰ مکینه</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        font-family: Tahoma, system-ui, -apple-system, sans-serif;
+        background: #f3f4f6;
+        color: #1b1b21;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0b0c10;
+          color: #f2f4f8;
+        }
+        .card {
+          background: #15171f;
+          border-color: #292e3e;
+        }
+        .muted {
+          color: #9399ae;
+        }
+        .phone {
+          background: #1e212c;
+          color: #9db0ff;
+        }
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        border: 1px solid #e3e6f3;
+        border-radius: 28px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 18px 40px rgba(0, 16, 91, 0.08);
+      }
+      .badge {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 16px;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(122, 10, 13, 0.28);
+      }
+      .badge img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .muted {
+        margin: 0 0 20px;
+        font-size: 13px;
+        line-height: 1.8;
+        color: #5c5f6e;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 48px;
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #9e141a 0%, #7a0a0d 100%);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .phone {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 44px;
+        border-radius: 14px;
+        background: #eff2ff;
+        color: #3a4ba8;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="badge">
+        <img src="/icons/icon-192.png" alt="اغذیه دهه ۶۰ مکینه" />
+      </div>
+      <h1>اتصال اینترنت برقرار نیست</h1>
+      <p class="muted">
+        به نظر می‌رسد اینترنت دستگاه شما قطع شده است. پس از برقراری اتصال، روی دکمه تلاش مجدد بزنید
+        یا برای سفارش فوری تلفنی با مجموعه تماس بگیرید.
+      </p>
+      <button type="button" class="btn" onclick="window.location.reload()">تلاش مجدد</button>
+      <a class="phone" href="tel:03432458800">تماس مستقیم: ۰۳۴-۳۲۴۵۸۸۰۰</a>
+    </main>
+  </body>
+</html>
