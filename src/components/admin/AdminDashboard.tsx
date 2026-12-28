@@ -224,7 +224,7 @@ export const AdminDashboard: React.FC = () => {
               />
               <div className="min-w-0">
                 <div className="truncate text-sm font-extrabold text-[#1B1B21] sm:text-base">
-                  <span className="sm:hidden">مدیریت مکینه</span>
+                  <span className="hidden min-[360px]:inline sm:hidden">مدیریت مکینه</span>
                   <span className="hidden sm:inline">پنل مدیریت {settings.name}</span>
                 </div>
                 <p className="hidden text-[11px] text-[#767680] md:block">

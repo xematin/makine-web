@@ -23,23 +23,6 @@
         background: #f3f4f6;
         color: #1b1b21;
       }
-      @media (prefers-color-scheme: dark) {
-        body {
-          background: #0b0c10;
-          color: #f2f4f8;
-        }
-        .card {
-          background: #15171f;
-          border-color: #292e3e;
-        }
-        .muted {
-          color: #9399ae;
-        }
-        .phone {
-          background: #1e212c;
-          color: #9db0ff;
-        }
-      }
       .card {
         width: 100%;
         max-width: 420px;
@@ -103,6 +86,24 @@
         text-decoration: none;
         font-size: 13px;
         font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0b0c10;
+          color: #f2f4f8;
+        }
+        .card {
+          background: #15171f;
+          border-color: #292e3e;
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+        .muted {
+          color: #9399ae;
+        }
+        .phone {
+          background: #1e212c;
+          color: #9db0ff;
+        }
       }
     </style>
   </head>
